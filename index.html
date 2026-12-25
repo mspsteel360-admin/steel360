@@ -3673,12 +3673,13 @@ function changes(){const sent=get('gsSent',{}),seen={},out=[];
  for(const k in sent)if(!seen[k]){const [type,id]=k.split('|');out.push({type,id,deleted:true})}
  return out.slice(0,20)}
 let lastProfile='',last=0;
-async function sync(){if(busy||!token)return;const ch=changes(),p=JSON.stringify([window.SM,localStorage.getItem("smPhoto")]);
+const isNew=(k,v)=>{const old=localStorage.getItem(k);localStorage.setItem(k,v);return old!==String(v)};
+  async function sync(){if(busy||!token)return;const ch=changes(),p=JSON.stringify([window.SM,localStorage.getItem("smPhoto")]);
  if(!ch.length&&!msg&&p===lastProfile&&Date.now()-last<14000)return;busy=true;const m=msg;msg='';
  try{const r=await api({a:'sync',code,token,changes:ch,msg:m,profile:window.SM,photo:localStorage.getItem("smPhoto")??undefined,cfgTs:(CFG.price&&CFG.price.rules&&get('steelCfg',{}).ts)||0,stockTs:get('stockData',{}).date||$('stock').dataset.date||''});last=Date.now();lastProfile=p;
   const sent=get('gsSent',{});for(const c of ch)if(r.done.includes(c.id)){const k=c.type+'|'+c.id;if(c.deleted)delete sent[k];else sent[k]=c.data}put('gsSent',JSON.stringify(sent));
-  chat=r.chat;paint();window.MWchat?.(chat);if(r.stock){put('stockData',r.stock);$('gsB').textContent='Stock updated: tap to reload · تم تحديث المخزون';$('gsB').hidden=false}
-   if(r.cfg){put('steelCfg',r.cfg);try{Object.assign(CFG,typeof r.cfg==='string'?JSON.parse(r.cfg):r.cfg);applyCfg();calc()}catch(e){console.warn(e)}$('gsB').hidden=false}
+  chat=r.chat;paint();window.MWchat?.(chat);if(r.stock){put('stockData',r.stock);$('gsB').textContent='Stock updated: tap to reload · تم تحديث المخزون';if(isNew('seenStock',JSON.parse(r.stock).date))$('gsB').hidden=false}
+   if(r.cfg){put('steelCfg',r.cfg);try{Object.assign(CFG,typeof r.cfg==='string'?JSON.parse(r.cfg):r.cfg);applyCfg();calc();if(isNew('seenCfg',CFG.ts))$('gsB').hidden=false}catch(e){console.warn(e)}}
    if((r.stock||r.cfg)&&$('stock').textContent==='[]')setTimeout(()=>location.reload(),300);
  }catch(e){msg=m;console.warn(e);if(/log in again/i.test(e.message)){token="";localStorage.removeItem("gsSess");$("outBtn").click();setTimeout(()=>location.reload(),500);return}note("Not saved to Google Sheet: "+e.message)}finally{busy=false}}
  function note(t){let n=$("gsErr");if(!n){n=document.createElement("button");n.id="gsErr";n.type="button";n.style.cssText="position:fixed;top:4px;left:50%;transform:translateX(-50%);z-index:100002;background:#b3261e;color:#fff;border:0;border-radius:8px;padding:8px 14px";n.onclick=()=>n.remove();document.body.append(n)}n.textContent=t}
