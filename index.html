@@ -3872,7 +3872,7 @@ const s=G('itemNo');if(s){const h=el('select');h.setAttribute('aria-label','Sear
 const ppc=G('ppc');if(ppc){const w=el('div');w.id='mwTon';ppc.closest('label').after(w);setInterval(()=>{let m='';const v=+ppc.value;if(v>0){const{kg,min}=item(),t=kg?v*1000/kg:0;if(t&&min&&t<min-.5)m=(min-t>=LIM()?'⛔ SERIOUS, admin approval needed: ':'⚠ Below minimum: ')+'SAR '+f2(t)+' per ton, minimum '+f2(min)}w.textContent=m},800)}
 /* price check */
 const box=el('div',null,document.body);box.id='pc';box.hidden=true;
-box.innerHTML='<div><div class="f"><button data-c="close">← Calculator</button><h2 style="margin:0">Price check · فحص السعر</h2></div><div class="f"><select id="pcList"></select><button data-c="new">+ New P.O.</button><input id="pcCust" placeholder="Customer name"><input id="pcNo" placeholder="P.O. number"><label><input type="checkbox" id="pcVat" checked> VAT 15%</label></div><p id="pcItem"></p><div class="f"><input id="pcPrice" type="number" min="0" step="any" placeholder="P.O. price per pc"><input id="pcQty" type="number" min="0" placeholder="Qty (optional)"><button data-c="add">Check and add</button></div><div class="w"><table id="pcT"></table></div><h3 id="pcTot"></h3><div class="f"><button data-c="csv">Download (Excel CSV)</button><small>Saved automatically on this device.</small></div></div>';
+box.innerHTML='<div><div class="f"><button data-c="close">← Calculator</button><h2 style="margin:0">Price check · فحص السعر</h2></div><div class="f"><select id="pcList"></select><button data-c="new">+ New P.O.</button><input id="pcCust" placeholder="Customer name"><input id="pcNo" placeholder="P.O. number"><label><input type="checkbox" id="pcVat" checked> VAT 15%</label></div><div class="f"><input id="pcSize" autocomplete="off" placeholder="Size or item code, e.g. IPE 200 or 100x100x6000 · المقاس" style="flex:1"></div><div class="f" id="pcSug"></div><p id="pcItem"></p><div class="f"><input id="pcPrice" type="number" min="0" step="any" placeholder="P.O. price per pc"><input id="pcQty" type="number" min="0" placeholder="Qty (optional)"><button data-c="add">Check and add</button></div><div class="w"><table id="pcT"></table></div><h3 id="pcTot"></h3><div class="f"><button data-c="csv">Download (Excel CSV)</button><small>Saved automatically on this device.</small></div></div>';
 const key=()=>'mwPO_'+(window.SM?.code||''),blank=()=>({id:Date.now(),cust:'',no:'',vat:true,rows:[]});let all=[],P;
 const save=()=>ls.setItem(key(),JSON.stringify(all));
 const status=r=>!r.min?['','Not checked: no list price']:r.ton>=r.min-.005?['','✅ OK']:r.min-r.ton>=LIM()?['bad','⛔ SERIOUS WARNING']:['low','⚠ Below minimum'];
@@ -3883,8 +3883,8 @@ function draw(){G('pcList').replaceChildren(...all.map(x=>new Option((x.no||'P.O
  const t=G('pcT');t.replaceChildren();const h=el('tr',null,t);head.concat('').forEach(x=>el('th',x,h));
  P.rows.forEach((r,i)=>{const tr=el('tr',null,t);tr.className=status(r)[0];cells(r).forEach(x=>el('td',x,tr));const d=el('button','✕',el('td',null,tr));d.dataset.del=i});
  G('pcTot').textContent=total()?'Total '+(P.vat?'incl. VAT':'without VAT')+': SAR '+f2(total()):''}
-let cur={};const show=()=>{const{kg,min}=item();cur={kg,min,name:(G('itemNo')?.value.trim()||G('title')?.textContent||'Item')+' '+(window.LAST?.size||''),org:G('org')?.value.trim()||'',grd:G('grd')?.value.trim()||''};
- G('pcItem').textContent=kg?'Item: '+cur.name+' · '+f2(kg)+' kg/pc'+(min?' · minimum SAR '+f2(min)+'/ton':''):'First choose the item, size, origin and grade in the calculator, then open Price check.'};
+let cur={};const show=window.pcShow=()=>{const{kg,min}=item();cur={kg,min,name:(G('itemNo')?.value.trim()||G('title')?.textContent||'Item')+' '+(window.LAST?.size||''),org:G('org')?.value.trim()||'',grd:G('grd')?.value.trim()||''};
+ G('pcItem').textContent=kg?'Item: '+cur.name+' · '+f2(kg)+' kg/pc'+(min?' · minimum SAR '+f2(min)+'/ton':''):'Type the size or item code above. Choose origin and grade in the calculator if needed.'};
 const b=el('button','🔍 Price check');b.id='pcBtn';b.type='button';(G('svBtn')||document.querySelector('header')).after(b);
 b.onclick=()=>{if(!window.SM)return;all=read(key(),[]);if(!all.length)all=[blank()];P=all[0];show();box.hidden=false;draw()};
 box.onclick=e=>{const c=e.target.dataset.c,d=e.target.dataset.del;if(d!=null){P.rows.splice(+d,1);save();draw()}
@@ -3903,4 +3903,28 @@ let was='';setInterval(()=>{const c=C(),show=(e,on)=>{if(e)e.style.setProperty('
  const p=document.getElementById('pcBtn');show(p,c.pc!==false);if(p){const t='🔍 '+(c.nP||'Price check');if(p.textContent!==t)p.textContent=t}
  show(document.querySelector('[aria-label="Search history"]'),c.hist!==false);
  const w=document.getElementById('mwTon')?.textContent||'';if(w.startsWith('⛔')&&!was.startsWith('⛔'))play('sWarn');was=w},700)})();</script>
+<style>#pcList{min-width:240px;color:#0c2340;background:#fff}#pc label{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:6px}#pc label input{width:auto!important}
+#mwTabs{position:fixed;top:0;left:0;right:0;height:44px;z-index:99998;display:flex;gap:3px;align-items:flex-end;overflow-x:auto;background:#06121f;padding:0 6px}
+#mwTabs[hidden]{display:none}#mwTabs button{flex:none;height:36px;padding:0 16px;border:0;border-radius:10px 10px 0 0;background:#14263f;color:#cfe0f5;font:700 13px Segoe UI,Tahoma;cursor:pointer}
+#mwTabs button.on{background:#e9f0f7;color:#0c2340}#mwTabs button[hidden]{display:none}
+body.mw-tabbed{padding-top:44px!important}body.mw-tabbed #qt,body.mw-tabbed #pc,body.mw-tabbed #rr{top:44px!important}
+@media print{#mwTabs{display:none!important}body.mw-tabbed{padding-top:0!important}body.mw-tabbed #qt,body.mw-tabbed #rr{top:0!important}}</style>
+<script>(()=>{const G=i=>document.getElementById(i),$$=s=>document.querySelector(s),ar=()=>document.documentElement.lang==='ar';
+const open_=id=>{const e=G(id);return e&&!e.hidden};
+/* size box in price check uses the calculator search */
+const size=G('pcSize'),sug=G('pcSug'),search=G('itemNo');let tm;
+const refresh=()=>{window.calc?.();window.pcShow?.()};
+const mirror=()=>{sug.replaceChildren(...[...document.querySelectorAll('#mwSug button,#stkPick button,#stkPick .szOpt')].slice(0,12).map(o=>{const c=document.createElement('button');c.type='button';c.textContent=o.textContent;c.onclick=e=>{e.stopPropagation();o.click();setTimeout(()=>{mirror();refresh()},400)};return c}));refresh()};
+if(size&&search){size.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{G('clear').click();window.LAST=null;window.SEL=null;search.value=size.value;search.dispatchEvent(new Event('input',{bubbles:true}));search.dispatchEvent(new Event('change',{bubbles:true}));setTimeout(mirror,600)},350)})}
+/* tabs */
+const bar=document.createElement('nav');bar.id='mwTabs';bar.hidden=true;document.body.append(bar);
+const home=()=>{const p=G('pc');if(p)p.hidden=true;if(open_('qt'))$$('#qt [data-a="close"]')?.click();if(open_('rr'))$$('#rr [data-r="close"]')?.click()};
+const go=fn=>()=>{home();setTimeout(fn,200)};
+const T=[['calc','Calculator','الحاسبة',()=>{}],['pc','Price check','فحص السعر',()=>G('pcBtn')?.click()],['qt','Quotation','عرض السعر',()=>G('qtBtn')?.click()],
+['pro','Proforma','فاتورة مبدئية',()=>{G('svBtn')?.click();setTimeout(()=>document.querySelectorAll('#qt [data-a="flt"]')[1]?.click(),100)}],['rr','Return receipt','سند ارجاع',()=>G('hd_rr')?.click()]];
+let now='calc';const B=T.map(([k,en,a,fn])=>{const b=document.createElement('button');b.type='button';b.onclick=()=>{now=k;go(fn)()};bar.append(b);return b});
+setInterval(()=>{const on=!!window.SM&&G('login')?.hidden===true;bar.hidden=!on;document.body.classList.toggle('mw-tabbed',on);
+ let pro=false;try{pro=JSON.parse(localStorage.getItem('qtHist')).some(x=>x.pro)}catch(e){}
+ const act=open_('rr')?'rr':open_('pc')?'pc':open_('qt')?(now==='pro'?'pro':'qt'):'calc';
+ T.forEach(([k,en,a],i)=>{const t=ar()?a:en;if(B[i].textContent!==t)B[i].textContent=t;B[i].className=k===act?'on':'';if(k==='pro')B[i].hidden=!pro})},300)})();</script>
 </body></html>
