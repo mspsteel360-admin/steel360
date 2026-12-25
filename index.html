@@ -1423,7 +1423,7 @@ window.startIntro=function(){
     if(rec){$("smName").value=rec.name;$("smMob").value=rec.mobile||"";$("smMail").value=rec.email||"";const l=rec.lang||(k===saved.code&&saved.lang)||ui.lang;radios.forEach(r=>r.checked=r.value===l);filled=true}
     else if(filled){filled=false;$("smName").value=EMP[k]||"";$("smMob").value=$("smMail").value="";radios.forEach(r=>r.checked=false)}
     if(known)$("smName").value=known;
-    $("smWho").hidden=!known;$("smWho").querySelector("b").textContent=known;$("smName").parentNode.hidden=!!known;document.querySelector("#sm .smlang").hidden=(!!rec||!window.gsNew)&&!adm;
+    $("smWho").hidden=!known;$("smWho").querySelector("b").textContent=known;$("smName").parentNode.hidden=!!known||(!adm&&!window.gsNew);const ph=document.querySelector("#sm .idp");if(ph)ph.hidden=!adm&&!window.gsNew&&!localStorage.getItem("smPhoto");document.querySelector("#sm .smlang").hidden=(!!rec||!window.gsNew)&&!adm;
     $("smPwBox").hidden=adm;$("smReset").hidden=!(adm&&rec);
     $("smPw2W").hidden=!!rec||!window.gsNew;$("smPwL").textContent=rec||!window.gsNew?"Password · كلمة المرور *":"Create password · أنشئ كلمة المرور *";
     $("smHint").textContent=rec||!window.gsNew?"Forgot password? Ask the admin to reset it. · نسيت كلمة المرور؟ اطلب من المسؤول إعادة تعيينها":"New password: at least 8 characters · 8 خانات على الأقل";
@@ -1441,7 +1441,7 @@ window.startIntro=function(){
     if(bad){$("smErr").textContent=bad[1];$(bad[0]).focus();return}
     if(!lang&&!adm){$("smErr").textContent="Choose a language · اختر اللغة";return}
     if(!adm){const pw=$("smPw").value,a=auth(),k=code.toUpperCase(),rec=a[k],fail=(id,m)=>{$("smErr").textContent=m;$(id).focus()};
-      if(!rec&&pw.length<4)return fail("smPw","Password needs at least 4 characters · كلمة المرور 4 خانات على الأقل");
+      if(!rec&&pw.length<8)return fail("smPw","Password needs at least 8 characters · كلمة المرور 8 خانات على الأقل");
       if(!rec&&pw!==$("smPw2").value)return fail("smPw2","Passwords do not match · كلمتا المرور غير متطابقتين");
       busy=true;const salt=rec?rec.salt:String(Math.random()).slice(2)+Date.now(),h=await hash(pw,salt);busy=false;
       if(rec&&h!==rec.hash){$("smPw").value="";return fail("smPw","Wrong password · كلمة المرور غير صحيحة")}
@@ -3696,7 +3696,7 @@ if(!ADM&&$('smHint')){const b=document.createElement('button'),set=on=>{$('smPw'
  set(false);b.onclick=()=>set($('smPw').type==='password');$('smHint').before(b);$('smBack').addEventListener('click',()=>set(false));addEventListener('qt-login',()=>set(false))}
 window.MW={async gate(next){if(ADM)return next();if(busy||token)return;
  const c=$('smCode').value.trim().toUpperCase(),pw=$('smPw').value,err=t=>{$('smErr').textContent=t};
- if(!c)return next();if(pw.length<4)return err('Password needs at least 4 characters · كلمة المرور 4 خانات على الأقل');if(window.gsNew&&pw.length<8)return err('New password needs at least 8 characters · كلمة المرور 8 خانات على الأقل');if(window.gsNew&&pw!==$('smPw2').value)return err('Passwords do not match · كلمتا المرور غير متطابقتين');
+ if(!c)return next();if(pw.length<8)return err('Password needs at least 8 characters · كلمة المرور 8 خانات على الأقل');if(window.gsNew&&pw.length<8)return err('New password needs at least 8 characters · كلمة المرور 8 خانات على الأقل');if(window.gsNew&&pw!==$('smPw2').value)return err('Passwords do not match · كلمتا المرور غير متطابقتين');
  busy=true;err('Connecting… · جاري الاتصال');
  try{const lang=document.querySelector('[name=smLang]:checked');
   const r=await api({a:'login',code:c,pw,pw2:$('smPw2').value,profile:{name:$('smName').value,mobile:$('smMob').value,email:$('smMail').value,lang:lang?lang.value:''}});
@@ -3705,7 +3705,7 @@ if(localStorage.getItem('gsOwner')&&localStorage.getItem('gsOwner')!==c)[...TYPE
   const sent=get('gsSent',{});for(const type of TYPES){const list=get(type,[]),ids=new Set(list.map(x=>String(x.id)));
    for(const x of r.records)if(x.type===type){const o=JSON.parse(x.data);if(!ids.has(String(o.id))){list.push(o);sent[type+'|'+o.id]=x.data}}put(type,JSON.stringify(list))}
   put('gsSent',JSON.stringify(sent));
-  const keep=['smName','smMob','smMail'].map(i=>$(i).value),a=get('smAuth',{});delete a[c];put('smAuth',JSON.stringify(a));window.gsNew=!r.profile.mobile;$('smCode').dispatchEvent(new Event('input'));
+  const keep=['smName','smMob','smMail'].map(i=>$(i).value),a=get('smAuth',{});delete a[c];put('smAuth',JSON.stringify(a));window.gsNew=!r.profile.mobile||!r.profile.name;$('smCode').dispatchEvent(new Event('input'));
   ['name','mobile','email'].forEach((k,n)=>{const id=['smName','smMob','smMail'][n];$(id).value=keep[n]||r.profile[k]||''});$('smPw').value=pw;
   {const x=document.querySelector('[name=smLang][value="'+((lang&&lang.value)||r.profile.lang||'en')+'"]');if(x)x.checked=true}
   $('smPw2').value=pw;err('');busy=false;
@@ -3738,7 +3738,7 @@ button:not(:disabled),select,summary,[data-a],.lg-card,#qtBar button{cursor:poin
 #sm .smh{margin:0 -20px 12px;padding:16px;text-align:center;background:linear-gradient(120deg,#0c2340,#126fa8);color:#fff;border-bottom:4px solid #c9a34e;font-weight:700;letter-spacing:.5px}
 .idp{display:block;width:104px;height:120px;margin:0 auto 10px;border:2px dashed #126fa8;border-radius:12px;background:#eef3f8 center/cover;color:#126fa8;font:600 12px sans-serif;text-align:center;line-height:120px;cursor:pointer;flex:none}#sm .smh{color:#fff!important;grid-column:1/-1}#sm>*{grid-column:1/-1}#sm .idp{justify-self:center;margin:0 auto 10px!important;width:104px!important}
 #login #sm label.idp{grid-column:1/-1!important;justify-self:center!important;align-self:center!important;margin:0 auto 10px!important;display:block!important;position:relative;left:0}#login #sm input{box-sizing:border-box;width:100%}
-.idp.has{border-style:solid;font-size:0}.idp input{display:none}
+.idp.has{border-style:solid;font-size:0}#login #sm label.idp[hidden]{display:none!important}.idp input{display:none}
 </style><script>(()=>{const G=i=>document.getElementById(i),get=()=>localStorage.getItem("smPhoto")||"";
 const paint=()=>document.querySelectorAll(".idp").forEach(e=>{const p=get();e.classList.toggle("has",!!p);e.style.backgroundImage=p?`url(${p})`:""});
 const set=v=>{window.picked=1;localStorage.setItem("smPhoto",v);paint()};
