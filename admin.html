@@ -28,7 +28,7 @@ function login(){$('nav').replaceChildren();$('bar').replaceChildren();const c=i
  p.onkeydown=e=>{if(e.key==='Enter')go()};$('main').replaceChildren(card('Admin login',c,p,btn('Log in',go)))}
 async function load(){D=await api('adData');say('Up to date');draw()}
 async function act(a,b){await api(a,b);await load();say('Done')}
-const TABS=['Approvals','Users','Stock & PDF','Records','Messages','Prices','Activity','Settings'];
+const TABS=['Approvals','Users','Stock & PDF','Records','Messages','Prices','Controls','Activity','Settings'];
 function draw(){$('nav').replaceChildren(...TABS.map(t=>btn(t,()=>{tab=t;draw()},t===tab?'on':'')));
  $('bar').replaceChildren(btn('Refresh',load),' ',btn('Google Sheet',()=>open(D.sheet,'_blank')),' ',btn('Calculator',()=>open('./','_blank')),' ',btn('Logout',out,'red'));
  const pend=(D.approvals||[]).filter(x=>x[5]==='pending').length;
@@ -170,4 +170,18 @@ const ICON={Dashboard:'📊',Approvals:'✅',Users:'👥','Stock & PDF':'📦',R
 new MutationObserver(()=>{document.querySelectorAll('button').forEach(b=>{const t=b.textContent;if(ICON[t]&&!b.dataset.i){b.dataset.i=t;b.dataset.ic=ICON[t]}});
  main.querySelectorAll('table:not([data-s])').forEach(t=>{t.dataset.s=1;const th=[...t.querySelectorAll('th')].find(x=>/^(Time|Updated)$/.test(x.textContent));if(th)sortBy(th,-1)})}).observe(document.body,{childList:true,subtree:true});
 </script><style>button[data-ic]:before{content:attr(data-ic) ' '}</style>
+<script>
+VIEW['Controls']=()=>{const c={...(cfg().ctl||{})},box=h('div',{});
+ const row=(label,el)=>box.append(h('p',{},h('label',{},label+' ',el)));
+ const chk=(k,l,def)=>{const e=h('input',{type:'checkbox',checked:c[k]??def,style:'width:auto'});e.onchange=()=>c[k]=e.checked;row(l,e)};
+ const txt=(k,l,ph,type)=>{const e=h('input',{type:type||'text',value:c[k]||'',placeholder:ph,maxLength:30});e.oninput=()=>c[k]=e.value.trim();row(l,e)};
+ const snd=(k,l)=>{const e=h('select',{},...['none','beep','chime','alert'].map(v=>h('option',{value:v,textContent:v})));e.value=c[k]||'none';e.onchange=()=>c[k]=e.value;row(l,e)};
+ box.append(h('h3',{textContent:'Show or hide (all users)'}));
+ chk('undo','Undo / Redo buttons',false);chk('pc','Price check',true);chk('hist','Search history',true);chk('anim','Saving animation',true);
+ box.append(h('h3',{textContent:'Button names (empty = normal name)'}));
+ txt('nQ','Quotation button','Quotation');txt('nS','Saved button','Saved');txt('nP','Price check button','Price check');
+ box.append(h('h3',{textContent:'Price rule'}));txt('limit','Serious warning when below minimum by (SAR per ton)','65','number');
+ box.append(h('h3',{textContent:'Sounds'}));chk('sound','Sounds on',true);snd('sAdd','Item added or cleared');snd('sSave','Quotation saved');snd('sWarn','Serious price warning');
+ box.append(btn('Publish to all users',async()=>{await publish({ctl:c});say('Published to all users')}));return[box]};
+</script>
 </body></html>
