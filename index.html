@@ -663,9 +663,7 @@ if(!SEC.some(r=>r[1]==="JIS I 150"))SEC.push(["JIS I","JIS I 150",14,"150 x 75 x
 const DENS={1:7.85,2:7.85,3:8.1,4:8,5:8.3,14:8.1};
 // Corrugated kg per metre by thickness, from stock sheet 22-12-26
 const CORR={"0.28": 2.3, "0.3": 2.531, "0.32": 2.637, "0.35": 3.038, "0.4": 3.489, "0.5": 4.314, "0.6": 5.417, "0.7": 6.207};
-function corrKg(t){if(CORR[t])return CORR[t];const e=Object.entries(CORR).map(([a,b])=>[+a,b]).sort((x,y)=>x[0]-y[0]);if(!e.length)return 0;
-  for(let i=1;i<e.length;i++)if(t>e[i-1][0]&&t<e[i][0])return e[i-1][1]+(t-e[i-1][0])*(e[i][1]-e[i-1][1])/(e[i][0]-e[i-1][0]);
-  const x=t<e[0][0]?e[0]:e[e.length-1];return t*x[1]/x[0]}
+function corrKg(t){return 7.89*1*t} // kg per metre: density x width (1 m) x thickness (mm)
 const tube=(a,b,t)=>((TUBE_D[Math.min(a,b)+"x"+Math.max(a,b)]||2*(a+b)/Math.PI)-t)*t*Math.PI*RHO/1000;
 const rhs=(a,b,t)=>{const o=t<=6?2*t:t<=10?2.5*t:3*t,i=o-t;return (2*t*(a+b-2*t)-(4-Math.PI)*(o*o-i*i))*.00785};
 const sheet=k=>(a,b,t)=>a*t*k/1000,ang=(a,b,t)=>(a+b-t)*t*.00785;
@@ -1188,7 +1186,7 @@ function calc(){
     const typed=+$("a").value,a=inch?odOf(typed):typed,b=+$("b").value,th=+$("t").value,small=u.includes("b")?Math.min(a,b):a,max=name.includes("Tube")?small/2:small;
     const isSheet=name.includes("Sheet")||name.includes("Plate");
     if(u.includes("t")&&!th)info=t("enterT");
-    else if(name.includes("Corrugated")){if(th>0){kg=corrKg(th);fromStock=!!CORR[th];info=t(fromStock?"stk":"est")}else info=t("check")}
+    else if(name.includes("Corrugated")){if(th>0){kg=corrKg(th);info=t("est")}else info=t("check")}
     else if(a>0&&(!u.includes("b")||b>0)&&sizeOk(a,b,th,typed,inch)&&(!u.includes("t")||th>0&&(isSheet||name=="Flat Bar"||th<max)&&(!/Square|Rectangular/.test(name)||2*th<small))){
       if(isSheet){const dens=+$("dens").value||DENS[cur]||7.85;kg=a*th*dens/1000}
       else{
