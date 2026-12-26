@@ -3991,4 +3991,19 @@ if(open){was3d=pane.classList.contains("show3d");slot.append(pane);pane.classLis
 else{home.after(pane);pane.classList.toggle("show3d",was3d)}
 window.calc?.();dispatchEvent(new Event("resize"))};
 new MutationObserver(sync).observe(pc,{attributes:true,attributeFilter:["hidden"]});sync()})()</script>
+<script>/* Calculator and Price check each keep their own item */
+(()=>{const G=i=>document.getElementById(i),box=G('pc');if(!box||!G('itemNo'))return;
+const F=['q','a','b','t','len','szIn','org','grd','qty','price','stkKg'],wait=ms=>new Promise(r=>setTimeout(r,ms));
+let calcState=null,pcState=null,target=null,run=0,open=!box.hidden;
+const capture=()=>({cur,item:G('itemNo').value,code:window.SEL?.code||'',ppc:window.PPC||null,v:Object.fromEntries(F.map(i=>[i,G(i)?.value??'']))});
+const type=v=>{const e=G('itemNo');e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))};
+async function restore(s){const n=++run;target=s;G('clear').click();window.LAST=window.SEL=window.PPC=null;
+  if(s&&(s.code||s.item)){type(s.code||s.item);await wait(900);if(n!==run)return;G('itemNo').value=s.item}
+  if(s){if(!s.code&&s.cur!==cur)pick(s.cur);
+    for(const i of F){const e=G(i);if(e&&(!s.code||['org','grd','qty','price','stkKg','len'].includes(i))&&(s.v[i]||['org','grd','price'].includes(i)))e.value=s.v[i]}
+    window.PPC=s.ppc}
+  window.calc?.();if(open)window.pcShow?.();target=null}
+new MutationObserver(()=>{if(open===!box.hidden)return;open=!box.hidden;const now=target||capture();
+  if(open){calcState=now;restore(pcState)}else{pcState=G('pcSize').value?now:null;restore(calcState)}}).observe(box,{attributes:true,attributeFilter:['hidden']});
+})();</script>
 </body></html>
