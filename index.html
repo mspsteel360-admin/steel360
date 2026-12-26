@@ -3713,7 +3713,7 @@ let chat=[],drawn="";
  function start(){document.body.insertAdjacentHTML('beforeend','<button type="button" id="gsB" hidden style="position:fixed;top:8px;left:8px;right:8px;z-index:99999;padding:12px;background:#b45309;color:#fff;border:0">New prices: tap to reload · تحديث</button><div id="wa"><div id="gsP" hidden><header><img id="waPic" alt=""><span><b>Muhammed Bilal</b><small>Admin · المسؤول</small></span><button type="button" id="waX" aria-label="Close">✕</button></header><div id="gsL"></div><footer><input id="gsI" maxlength="500" placeholder="Type a message · اكتب رسالة"><button type="button" id="gsS" aria-label="Send">➤</button></footer></div><button type="button" id="gsO">💬 Contact admin · تواصل مع المدير</button></div>');
  $('gsB').onclick=()=>location.reload();$('gsO').onclick=()=>{$('gsP').hidden=!$('gsP').hidden;$('waPic').src=$('creatorPhoto').src;if(!$('gsP').hidden){drawn='';paint();$('gsI').focus();sync(true)}};$('waX').onclick=()=>$('gsP').hidden=true;
  $('gsS').onclick=()=>{const t=$('gsI').value.trim();if(t){msg=msg?msg+'\n'+t:t;$('gsI').value='';paint();sync()}};$('gsI').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')$('gsS').click()};
- sync(true);setInterval(()=>{if(!document.hidden)sync()},15000);document.addEventListener('visibilitychange',()=>{sync(!document.hidden&&Date.now()-last>60000)})}
+ sync(true);setInterval(()=>{if(!document.hidden)sync()},15000);let seenV;const peek=async()=>{if(document.hidden||busy||!token)return;try{const r=await api({a:'ver'});if(r.v===undefined)return;if(seenV!==undefined&&r.v!==seenV){if(busy)return;await sync(true)}seenV=r.v}catch(e){}};peek();setInterval(peek,60000);document.addEventListener('visibilitychange',peek);document.addEventListener('visibilitychange',()=>{sync(!document.hidden&&Date.now()-last>60000)})}
 if(!ADM&&$('smHint')){const b=document.createElement('button'),set=on=>{$('smPw').type=$('smPw2').type=on?'text':'password';b.textContent=on?'Hide password · إخفاء':'Show password · إظهار'};
  b.type='button';b.style.cssText='grid-column:1/-1;width:auto;justify-self:start;padding:6px 10px;border:1px solid #1180bd;border-radius:8px;background:#fff;color:#1180bd;font-size:13px;cursor:pointer';
  set(false);b.onclick=()=>set($('smPw').type==='password');$('smHint').before(b);$('smBack').addEventListener('click',()=>set(false));addEventListener('qt-login',()=>set(false))}
@@ -3742,9 +3742,12 @@ if(ADM){const pb=document.createElement('button');pb.type='button';pb.textConten
  sb.onclick=()=>{const x=$('adm');x.hidden=false;x.scrollIntoView()};addEventListener('qt-login',()=>{sb.hidden=$('admBtn').hidden});$('outBtn').addEventListener('click',()=>{sb.hidden=true});addEventListener('qt-login',()=>{pb.hidden=$('admBtn').hidden});$('outBtn').addEventListener('click',()=>{pb.hidden=true})}
 /* new app file on the website: tell everyone, on every screen */
 if(/^https?:$/.test(location.protocol)){let shown=false;
- const check=async()=>{if(shown||document.hidden)return;try{const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'}),v=r.ok&&(r.headers.get('etag')||r.headers.get('last-modified'));if(!v)return;
-  const k='appVer:'+location.pathname,old=localStorage.getItem(k);if(!old)return localStorage.setItem(k,v);if(old===v)return;shown=true;
-  const b=document.createElement('button');b.type='button';b.textContent='New update available. Tap to update · يوجد تحديث جديد، اضغط للتحديث';
+ const GAP=3*3600000;
+ const check=async()=>{if(shown||document.hidden||Date.now()-(+localStorage.getItem('appChk')||0)<GAP)return;try{const r=await fetch(location.pathname,{cache:'no-store'});if(!r.ok)return;
+  const v=[...new Uint8Array(await crypto.subtle.digest('SHA-256',await r.arrayBuffer()))].map(x=>x.toString(16).padStart(2,'0')).join('');
+  localStorage.setItem('appChk',Date.now());
+  const k='appHash:'+location.pathname,old=localStorage.getItem(k);if(!old)return localStorage.setItem(k,v);if(old===v)return;shown=true;
+  const b=document.createElement('button');b.type='button';b.id='mwUpd';b.textContent='New update available. Tap to update · يوجد تحديث جديد، اضغط للتحديث';
   b.style.cssText='position:fixed;top:8px;left:8px;right:8px;z-index:100001;padding:14px;border:0;border-radius:10px;background:#d99a00;color:#111;font-weight:800';
   b.onclick=()=>{localStorage.setItem(k,v);const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u)};document.body.append(b)}catch(e){}};
  check();setInterval(check,300000);document.addEventListener('visibilitychange',check)}
@@ -3872,7 +3875,7 @@ const s=G('itemNo');if(s){const h=el('select');h.setAttribute('aria-label','Sear
 const ppc=G('ppc');if(ppc){const w=el('div');w.id='mwTon';ppc.closest('label').after(w);setInterval(()=>{let m='';const v=window.PPC>0?+ppc.value:0;if(v>0){const{kg,min}=item(),t=kg?v*1000/kg:0;if(t&&min&&t<min-.5)m=(min-t>=LIM()?'⛔ SERIOUS, admin approval needed: ':'⚠ Below minimum: ')+'SAR '+f2(t)+' per ton, minimum '+f2(min)}w.textContent=m},800)}
 /* price check */
 const box=el('div',null,document.body);box.id='pc';box.hidden=true;
-box.innerHTML='<div><div class="f"><button data-c="close">← Calculator</button><h2 style="margin:0">Price check · فحص السعر</h2></div><div class="f"><select id="pcList"></select><button data-c="new">+ New P.O.</button><input id="pcCust" placeholder="Customer name"><input id="pcNo" placeholder="P.O. number"><label><input type="checkbox" id="pcVat" checked> VAT 15%</label></div><div class="f"><input id="pcSize" autocomplete="off" placeholder="Size or item code, e.g. IPE 200 or 100x100x6000 · المقاس" style="flex:1"></div><div class="f" id="pcSug"></div><p id="pcItem"></p><div class="f"><input id="pcPrice" type="number" min="0" step="any" placeholder="P.O. price per pc"><input id="pcQty" type="number" min="0" placeholder="Qty (optional)"><button data-c="add">Check and add</button></div><div class="w"><table id="pcT"></table></div><h3 id="pcTot"></h3><div class="f"><button data-c="csv">Download (Excel CSV)</button><small>Saved automatically on this device.</small></div></div>';
+box.innerHTML='<div><div id="pcHead"><button data-c="close">← Calculator</button><img src="logo-192.png" alt=""><div><h2>Price check · فحص السعر</h2><small>Mitwalli Steel Products Factory Co.</small></div></div><div class="f"><select id="pcList"></select><button data-c="new">+ New P.O.</button><input id="pcCust" placeholder="Customer name"><input id="pcNo" placeholder="P.O. number"><label><input type="checkbox" id="pcVat" checked> VAT 15%</label></div><div class="f"><input id="pcSize" autocomplete="off" placeholder="Size or item code, e.g. IPE 200 or 100x100x6000 · المقاس" style="flex:1"></div><div class="f" id="pcSug"></div><p id="pcItem"></p><div class="f"><input id="pcPrice" type="number" min="0" step="any" placeholder="P.O. price per pc"><input id="pcQty" type="number" min="0" placeholder="Qty (optional)"><button data-c="add">Check and add</button></div><div class="w"><table id="pcT"></table></div><h3 id="pcTot"></h3><div class="f"><button data-c="csv">Download (Excel CSV)</button><small>Saved automatically on this device.</small></div></div>';
 const key=()=>'mwPO_'+(window.SM?.code||''),blank=()=>({id:Date.now(),cust:'',no:'',vat:true,rows:[]});let all=[],P;
 const save=()=>ls.setItem(key(),JSON.stringify(all));
 const status=r=>!r.min?['','Not checked: no list price']:r.ton>=r.min-.005?['','✅ OK']:r.min-r.ton>=LIM()?['bad','⛔ SERIOUS WARNING']:['low','⚠ Below minimum'];
@@ -3884,7 +3887,7 @@ function draw(){G('pcList').replaceChildren(...all.map(x=>new Option((x.no||'P.O
  P.rows.forEach((r,i)=>{const tr=el('tr',null,t);tr.className=status(r)[0];cells(r).forEach(x=>el('td',x,tr));const d=el('button','✕',el('td',null,tr));d.dataset.del=i});
  G('pcTot').textContent=total()?'Total '+(P.vat?'incl. VAT':'without VAT')+': SAR '+f2(total()):''}
 let cur={};const show=window.pcShow=()=>{const{kg,min}=item();cur={kg,min,name:(G('itemNo')?.value.trim()||G('title')?.textContent||'Item')+' '+(window.LAST?.size||''),org:G('org')?.value.trim()||'',grd:G('grd')?.value.trim()||''};
- G('pcItem').textContent=kg?'Item: '+cur.name+' · '+f2(kg)+' kg/pc'+(min?' · minimum SAR '+f2(min)+'/ton':''):'Type the size or item code above. Choose origin and grade in the calculator if needed.'};
+ const card=G('pcItem');card.className=kg?'found':'none';card.textContent=kg?'✅ ITEM FOUND\n'+cur.name+'\n⚖ '+f2(kg)+' kg per pc'+(min?'    💰 Mitwalli minimum SAR '+f2(min)+' per ton':'    No list price'):'🔎 No item yet\nType a size or item code above'};
 const b=el('button','🔍 Price check');b.id='pcBtn';b.type='button';(G('svBtn')||document.querySelector('header')).after(b);
 b.onclick=()=>{if(!window.SM)return;all=read(key(),[]);if(!all.length)all=[blank()];P=all[0];show();box.hidden=false;draw()};
 box.onclick=e=>{const c=e.target.dataset.c,d=e.target.dataset.del;if(d!=null){P.rows.splice(+d,1);save();draw()}
@@ -3903,7 +3906,7 @@ let was='';setInterval(()=>{const c=C(),show=(e,on)=>{if(e)e.style.setProperty('
  const p=document.getElementById('pcBtn');show(p,c.pc!==false);if(p){const t='🔍 '+(c.nP||'Price check');if(p.textContent!==t)p.textContent=t}
  show(document.querySelector('[aria-label="Search history"]'),c.hist!==false);
  const w=document.getElementById('mwTon')?.textContent||'';if(w.startsWith('⛔')&&!was.startsWith('⛔'))play('sWarn');was=w},700)})();</script>
-<style>#pcList{min-width:240px;color:#0c2340;background:#fff}#pc label{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:6px}#pc label input{width:auto!important}
+<style>#pcList{min-width:240px;height:44px!important;min-height:44px!important;padding:0 10px!important;line-height:normal!important;font-size:15px!important;text-indent:0!important;color:#0c2340!important;-webkit-text-fill-color:#0c2340;background-color:#fff!important}#pc label{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:6px}#pc label input{width:auto!important}
 html body #mwTabs{position:fixed!important;top:0;left:0;right:0;height:44px!important;margin:0!important;padding:0 6px!important;box-sizing:border-box;z-index:99998;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:4px;align-items:flex-end;overflow:hidden;background:#06121f!important}
 html body #mwTabs[hidden]{display:none!important}
 html body #mwTabs button{flex:0 1 190px!important;width:auto!important;min-width:0!important;height:36px!important;min-height:0!important;margin:0!important;padding:0 8px!important;border:0!important;border-radius:10px 10px 0 0!important;background:#1c3354!important;color:#e3eefc!important;font:700 13px/1 Segoe UI,Tahoma,Arial!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer!important;transition:transform .15s,background .15s,box-shadow .15s}
@@ -3927,9 +3930,22 @@ const home=()=>{const p=G('pc');if(p)p.hidden=true;if(open_('qt'))$$('#qt [data-
 const go=fn=>()=>{home();setTimeout(fn,200)};
 const T=[['calc','Calculator','الحاسبة',()=>{}],['pc','Price check','فحص السعر',()=>G('pcBtn')?.click()],['qt','Quotation','عرض السعر',()=>G('qtBtn')?.click()],
 ['pro','Proforma','فاتورة مبدئية',()=>{G('svBtn')?.click();setTimeout(()=>document.querySelectorAll('#qt [data-a="flt"]')[1]?.click(),100)}],['rr','Return receipt','سند ارجاع',()=>G('hd_rr')?.click()]];
-let now='calc';const B=T.map(([k,en,a,fn])=>{const b=document.createElement('button');b.type='button';b.onclick=()=>{now=k;go(fn)()};bar.append(b);return b});
+let now='calc',was='calc';const B=T.map(([k,en,a,fn])=>{const b=document.createElement('button');b.type='button';b.onclick=()=>{now=k;go(fn)()};bar.append(b);return b});
 setInterval(()=>{const on=!!window.SM&&G('login')?.hidden===true;bar.hidden=!on;document.body.classList.toggle('mw-tabbed',on);
  let pro=false;try{pro=JSON.parse(localStorage.getItem('qtHist')).some(x=>x.pro)}catch(e){}
- const act=open_('rr')?'rr':open_('pc')?'pc':open_('qt')?(now==='pro'?'pro':'qt'):'calc';
+ const act=open_('rr')?'rr':open_('pc')?'pc':open_('qt')?(/PROFORMA INVOICE/.test(G('qtSheet')?.textContent||'')||(now==='pro'&&document.querySelector('#qt [data-a="flt"]'))?'pro':'qt'):'calc';
+ const hd=$$('header');if(hd)hd.style.top=on?'44px':'';
+ if(act!==was){if(act==='pro'){const s=G('qtSheet');s?.animate([{transform:'perspective(1200px) rotateY(70deg)',opacity:.2},{transform:'none',opacity:1}],{duration:700,easing:'ease-out'});const st=document.createElement('div');st.textContent='✔ PROFORMA INVOICE · فاتورة مبدئية';st.style.cssText='position:fixed;left:50%;top:45%;z-index:100008;transform:translate(-50%,-50%) rotate(-6deg);padding:20px 30px;border:5px solid #13733f;border-radius:14px;background:#fff;color:#13733f;font:800 24px Segoe UI,Tahoma;pointer-events:none;white-space:nowrap';document.body.append(st);st.animate([{opacity:0,scale:2.2},{opacity:1,scale:1,offset:.25},{opacity:1,offset:.8},{opacity:0}],{duration:1800}).onfinish=()=>st.remove();setTimeout(()=>B[3].animate([{scale:1},{scale:1.2},{scale:1}],{duration:500,iterations:3}),300)}was=act}
  T.forEach(([k,en,a],i)=>{const t=ar()?a:en;if(B[i].textContent!==t)B[i].textContent=t;B[i].className=k===act?'on':'';if(k==='pro')B[i].hidden=!pro})},300)})();</script>
-</body></html>
+<style>html body.mw-tabbed #toast,html body.mw-tabbed #gsErr,html body.mw-tabbed #gsB,html body.mw-tabbed #wc{top:52px!important}
+html body.mw-tabbed #mwUpd{top:52px!important}
+#pc>div{padding:0 16px 16px;box-shadow:0 8px 30px #0c234026}
+#pcHead{display:flex;align-items:center;gap:14px;margin:0 -16px 12px;padding:14px 16px;background:linear-gradient(110deg,#0c2340,#14477a);color:#fff;border-radius:14px 14px 0 0;border-bottom:4px solid #1eace3}
+#pcHead img{width:48px;height:48px;border-radius:50%;background:#fff}#pcHead h2{margin:0;font-size:22px}#pc #pcHead button{margin-inline-end:auto;background:#ffffff22;order:3;margin-inline-start:auto}
+#pcItem{white-space:pre-wrap;padding:14px 18px;border-radius:12px;font:700 16px/1.8 Segoe UI,Tahoma}#pcItem.found{background:#e7f7ec;border:2px solid #1f9d55;border-inline-start-width:10px;color:#0d4d28}#pcItem.none{background:#fff6e0;border:2px dashed #d99a00;color:#6b4b00}
+#pcPrice,#pcQty,#pcSize{flex:1;min-width:200px;font-size:17px!important;border-width:2px!important}
+#pc #pcT{border:1px solid #c5d3e3;font-size:14px}#pc #pcT th{background:#0c2340;color:#fff;padding:12px 8px;white-space:nowrap}#pc #pcT td{padding:12px 8px}
+#pcT tr:nth-child(odd) td{background:#f5f8fc}#pcT td:nth-child(7),#pcT td:nth-child(8){font-weight:800;font-size:16px}
+#pcT td:nth-child(9){white-space:nowrap;font-weight:800;color:#0d6b34}#pcT tr.low td{background:#ffe3e3}#pcT tr.low td:nth-child(9){color:#b3261e}
+#pcT tr.bad td{background:#f7b4b4;color:#6b0000}#pcT tr.bad td:nth-child(9){background:#b3261e;color:#fff}
+#pcTot{text-align:end;color:#0c2340;font-size:20px}</style></body></html>
