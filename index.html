@@ -1953,14 +1953,14 @@ function find(){
     for(const line of (P().rules+EX).split("\n")){const [k,r,s,o,m]=line.split(",").map(y=>(y||"").trim());
       if(k!=="PL"||!s.split("/").includes(String(W))||(o&&!o.split("+").every(p=>p.split("|").some(z=>og.includes(z)))))continue;
       const [lo,hi]=r.split("-").map(Number),g=Math.max(lo-x.v,x.v-(hi||lo),0);if(g<gap-.001){gap=g;best=+m}}
-    if(best)return best+(/G50|S355|A572/.test(og)?100:0)}
+    if(best)return best+(/G(R(ADE)?)?[ .\-]*50(?!\d)|S355|A572|A992/.test(og)?100:0)}
   const ks=[x.k];
   for(const K of ks)for(const line of (P().rules+EX).split("\n")){const [k,r,s,o,m]=line.split(",").map(y=>(y||"").trim());
     const [lo,hi]=String(r).split("-").map(Number);
     if(k!==K||x.v<lo-.001||x.v>(hi||lo)+.001)continue;
     if(s&&!s.split("/").some(z=>(x.s||[]).includes(z)))continue;
     if(o&&!o.split("+").every(p=>p.split("|").some(z=>og.includes(z))))continue;
-    return +m-(/^(HEA|HJS|IPE|IPEAA|UPN|UPE|UJS|W|JIS)$/.test(K)&&/KOR/.test(o||"")&&/SULB|EMIRAT|UAE/.test(og)?100:0)+(/G50|S355|A572/.test(og)?100:0)}
+    return +m-(/^(HEA|HJS|IPE|IPEAA|UPN|UPE|UJS|W|JIS)$/.test(K)&&/KOR/.test(o||"")&&/SULB|EMIRAT|UAE/.test(og)?100:0)+(K!=="W"&&/G(R(ADE)?)?[ .\-]*50(?!\d)|S355|A572|A992/.test(og)?100:0)}
   return 0}
 const money=v=>Math.round(v*100)/100;
 const msg=(min,p)=>{const d=money(min-p);return d<=0?"Minimum per ton: SAR "+min:(d>=(window.LIM?.()||65)?"⛔ SERIOUS WARNING · تحذير شديد: ":"⚠ Warning · تنبيه: ")+"SAR "+d+" per ton below the minimum of "+min+(d>=(window.LIM?.()||65)?". Admin approval needed to issue the quotation.":"")+" — أقل من الحد الأدنى "+min+" بمبلغ "+d+" ريال للطن"+(d>=(window.LIM?.()||65)?"، يلزم اعتماد المسؤول":"")};
