@@ -3472,9 +3472,9 @@ if(!m||/^(IPE|IPAA|IPN|HEA|HEB|HEM|UPN|UPE|UB|UC|W)\b|PIPE/.test(k)||(window.siz
 ev.stopImmediatePropagation();busy=true;top.value=m[1];top.dispatchEvent(new Event("input",{bubbles:true}));send("szIn",m[2].replace(/\s*[X*\u00d7]\s*/g,"-"));top.value=raw;busy=false},true)})()</script>
 <style id="sizeFindCss">#stkPick .szOpt{display:block;width:100%;text-align:start;margin:4px 0;padding:10px 12px;border:1.5px solid #1269a8;border-radius:8px;background:#fff;color:#14213d;font:600 14px "Segoe UI",Tahoma,Arial;cursor:pointer}#stkPick .szHead{font-weight:700;margin:6px 0}</style>
 <script id="sizeFind">(()=>{const G=i=>document.getElementById(i),top=G("itemNo"),pick=G("stkPick");if(!top||!pick)return;
-const stock=JSON.parse(G("stock").textContent),STEEL=/^(SHEET|TUBE|PIPE|FLAT BAR|ANGL|W BEAM|HEA|HEB|HEM|HJS|I BEAM|UPN|UPE|UB|UC|DEFORMED|ROUND|SQUARE|CHANNEL|CORRUGATED|CHEQ|EXPANDED|SABBAH|HR COIL|CR COIL|GI COIL|COILS|SLIT CUT|SKELP)/;
+let stock=[],rows=[],seen=null;const STEEL=/^(SHEET|TUBE|PIPE|FLAT BAR|ANGL|W BEAM|HEA|HEB|HEM|HJS|I BEAM|UPN|UPE|UB|UC|DEFORMED|ROUND|SQUARE|CHANNEL|CORRUGATED|CHEQ|EXPANDED|SABBAH|HR COIL|CR COIL|GI COIL|COILS|SLIT CUT|SKELP)/;
 const DIM=/\d+(\.\d+)?(\s*[-xX*\/ ]\s*\d+(\.\d+)?)*/,nums=v=>(v.match(/\d+(\.\d+)?/g)||[]).map(Number);
-const rows=stock.map(r=>({r,f:r[2].split(/-\d| \d/)[0].trim().toUpperCase(),n:nums((r[2].match(DIM)||[""])[0])})).filter(o=>STEEL.test(o.f));
+const load=()=>{const t=G("stock").textContent;if(t===seen)return;seen=t;try{stock=JSON.parse(t)}catch(e){stock=[]}rows=stock.map(r=>({r,f:r[2].split(/-\d| \d/)[0].trim().toUpperCase(),n:nums((r[2].match(DIM)||[""])[0])})).filter(o=>STEEL.test(o.f))};load();
 const at=(o,n,i)=>n.every((v,j)=>o.n[i+j]===v);
 const find=n=>{if(n.length===1)return rows.filter(o=>(o.n.length>1?o.n.slice(0,-1):o.n).includes(n[0])||o.n[o.n.length-1]===n[0]);let m=rows.filter(o=>at(o,n,0));const more=rows.filter(o=>!m.includes(o)&&/^(TUBE|PIPE|ANGL|FLAT|SHEET|SQUARE)/.test(o.f)&&at(o,n,1));const inOrder=(o,s)=>{if(o.n[s]!==n[0])return false;let j=s+1;return n.slice(1).every(v=>{const k=o.n.indexOf(v,j);j=k+1;return k>=0})};
 let all=m.concat(more);const w=rows.filter(o=>!all.includes(o)&&o.f==="W BEAM"&&inOrder(o,0));all=all.concat(w);
@@ -3491,13 +3491,14 @@ function items(list,back){const d=new Map();list.forEach(o=>{if(!d.has(o.n.join(
 if(u.length===1){choose(u[0],list);return}
 pick.replaceChildren(el("p","szHead",ar()?"اختر المقاس:":"Choose the size:"),...(back?[btn(ar()?"← رجوع":"← Back",back)]:[]),...u.slice(0,40).map(o=>btn(o.r[2].replace(/(-[A-Za-z][A-Za-z0-9 ]*)+$/,""),()=>choose(o,list))));
 if(u.length>40)pick.append(el("p","szHead",ar()?"اكتب السماكة أو الطول لتقليل النتائج":"Type the thickness or length too, to narrow the list"))}
-function show(raw){const n=nums(raw),m=find(n),g=new Map();if(!m.length&&n.length===1){fire(raw);return}m.forEach(o=>(g.get(o.f)||g.set(o.f,[]).get(o.f)).push(o));
+function show(raw){load();const n=nums(raw),m=find(n),g=new Map();if(!stock.length)pick.replaceChildren();if(!m.length&&n.length===1){fire(raw);return}m.forEach(o=>(g.get(o.f)||g.set(o.f,[]).get(o.f)).push(o));
+if(!stock.length&&!(n.length===2||(n.length===3&&n[0]===n[1]))){pick.replaceChildren(el("p","szHead",ar()?"لم يتم تحميل قائمة المخزون بعد. حدّث الصفحة أو اتصل بالمدير":"The stock list is not loaded yet. Reload the page or contact the admin."));return}
 if(!g.size){if(n.length===2||(n.length===3&&n[0]===n[1])){fire("W "+n[0]+"x"+n[n.length-1]);setTimeout(()=>{if(!/\d/.test(G("kgpc").textContent)){fire(raw);pick.replaceChildren(el("p","szHead",ar()?"يرجى التحقق من المقاس":"Please check size again"))}},500);return}pick.replaceChildren(el("p","szHead",ar()?"يرجى التحقق من المقاس":"Please check size again"));return}
 if(g.size===1&&n.length>1&&(n.length>2||g.has("W BEAM"))){items(m);return}
 const list=()=>pick.replaceChildren(el("p","szHead",ar()?"أي صنف تقصد؟":"Which item is it?"),...[...g].map(([f,l])=>btn(l[0].r[2].split(/-\d| \d/)[0].trim()+"  ("+raw.trim()+")",()=>items(l,list))));list()}
-addEventListener("input",ev=>{if(ev.target!==top||busy)return;clearTimeout(tm);const k=top.value.trim();
+addEventListener("input",ev=>{if(ev.target!==top||busy)return;clearTimeout(tm);const k=top.value.trim().replace(/^w(\s*beam)?\s*[-:]?\s*(?=\d+\s*[-xX*×\s]\s*\d+\s*[-xX*×\s]\s*\d)/i,"");
 if(!/^\d+(\.\d+)?(\s*[-xX*×\s]\s*\d+(\.\d+)?)*\s*[-xX*×]?$/.test(k))return;
-if(stock.some(r=>r[0]===k||r[1]===k))return;ev.stopImmediatePropagation();G("clear")&&G("stkInfo")&&(G("stkInfo").textContent="");pick.replaceChildren();tm=setTimeout(()=>show(k.replace(/[-xX*×]\s*$/,"")),600)},true)})()</script>
+load();if(stock.some(r=>r[0]===k||r[1]===k))return;ev.stopImmediatePropagation();G("clear")&&G("stkInfo")&&(G("stkInfo").textContent="");pick.replaceChildren();tm=setTimeout(()=>show(k.replace(/[-xX*×]\s*$/,"")),600)},true)})()</script>
 <style>html body label#ppcWrap{display:none!important}
 #totEdit{margin-top:8px;padding:6px 14px;border-radius:8px;border:1px solid #fff;background:transparent;color:#fff;font:700 13px "Segoe UI",Tahoma,Arial;cursor:pointer}
 html body aside.res .tile #totEdit{color:#fff!important}
@@ -3887,7 +3888,7 @@ function draw(){G('pcList').replaceChildren(...all.map(x=>new Option((x.no||'P.O
  const t=G('pcT');t.replaceChildren();const h=el('tr',null,t);head.concat('').forEach(x=>el('th',x,h));
  P.rows.forEach((r,i)=>{const tr=el('tr',null,t);tr.className=status(r)[0];cells(r).forEach(x=>el('td',x,tr));const d=el('button','✕',el('td',null,tr));d.dataset.del=i});
  G('pcTot').textContent=total()?'Total '+(P.vat?'incl. VAT':'without VAT')+': SAR '+f2(total()):''}
-let cur={};const show=window.pcShow=()=>{const{kg,min}=item();cur={kg,min,name:(G('itemNo')?.value.trim()||G('title')?.textContent||'Item')+' '+(window.LAST?.size||''),org:G('org')?.value.trim()||'',grd:G('grd')?.value.trim()||''};
+let cur={};const show=window.pcShow=()=>{const{kg,min}=item();const dsc=[...(G('stkInfo')?.querySelectorAll('*')||[])].map(e=>e.textContent.trim()).find(x=>/^Description:/.test(x))?.slice(12).trim();cur={kg,min,name:dsc||(G('itemNo')?.value.trim()||G('title')?.textContent||'Item')+' '+(window.LAST?.size||''),org:G('org')?.value.trim()||'',grd:G('grd')?.value.trim()||''};
  const card=G('pcItem');card.className=kg?'found':'none';card.textContent=kg?'✅ ITEM FOUND\n'+cur.name+'\n⚖ '+f2(kg)+' kg per pc'+(min?'    💰 Mitwalli minimum SAR '+f2(min)+' per ton':'    No list price'):'🔎 No item yet\nType a size or item code above'};
 const b=el('button','🔍 Price check');b.id='pcBtn';b.type='button';(G('svBtn')||document.querySelector('header')).after(b);
 b.onclick=()=>{if(!window.SM)return;all=read(key(),[]);if(!all.length)all=[blank()];P=all[0];show();box.hidden=false;draw()};
@@ -3923,8 +3924,8 @@ const open_=id=>{const e=G(id);return e&&!e.hidden};
 /* size box in price check uses the calculator search */
 const size=G('pcSize'),sug=G('pcSug'),search=G('itemNo');let tm;
 const refresh=()=>{window.calc?.();window.pcShow?.()};
-const mirror=()=>{sug.replaceChildren(...[...document.querySelectorAll('#mwSug button,#stkPick button,#stkPick .szOpt')].slice(0,12).map(o=>{const c=document.createElement('button');c.type='button';c.textContent=o.textContent;c.onclick=e=>{e.stopPropagation();o.click();setTimeout(()=>{mirror();refresh()},400)};return c}));refresh()};
-if(size&&search){size.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{G('clear').click();window.LAST=null;window.SEL=null;search.value=size.value;search.dispatchEvent(new Event('input',{bubbles:true}));search.dispatchEvent(new Event('change',{bubbles:true}));setTimeout(mirror,600)},350)})}
+const mirror=()=>{sug.replaceChildren(...[...document.querySelectorAll('#mwSug button,#stkPick .szHead,#stkPick button')].slice(0,42).map(o=>{if(!o.matches('button')){const h=document.createElement('b');h.textContent=o.textContent;h.style.cssText='flex-basis:100%';return h}const c=document.createElement('button');c.type='button';c.textContent=o.textContent;c.onclick=e=>{e.stopPropagation();o.click();setTimeout(()=>{mirror();refresh()},400)};return c}));refresh()};
+if(size&&search){const sp=G('stkPick');let mt;if(sp)new MutationObserver(()=>{if(G('pc')&&!G('pc').hidden){clearTimeout(mt);mt=setTimeout(mirror,80)}}).observe(sp,{childList:true,subtree:true,characterData:true});size.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{G('clear').click();window.LAST=null;window.SEL=null;search.value=size.value;search.dispatchEvent(new Event('input',{bubbles:true}));search.dispatchEvent(new Event('change',{bubbles:true}));setTimeout(mirror,600)},350)})}
 /* tabs */
 const bar=document.createElement('div');bar.id='mwTabs';bar.hidden=true;document.body.append(bar);
 const home=()=>{const p=G('pc');if(p)p.hidden=true;if(open_('qt'))$$('#qt [data-a="close"]')?.click();if(open_('rr'))$$('#rr [data-r="close"]')?.click()};
