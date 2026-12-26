@@ -4059,4 +4059,16 @@ const n=$q('#rr [data-r="list"]')?.textContent.match(/\((\d+)\)/)?.[1],key=pg+is
 bar.replaceChildren(...(SETS[pg]||[]).map(([a,en,ar],i)=>{const b=document.createElement('button');b.type='button';b.style.setProperty('--c',C[a]);b.style.setProperty('--i',i);
 b.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+I[a]+'"/></svg><span></span>';
 b.lastChild.textContent=(isAr()?ar:en)+(a==='list'?' ('+(n||0)+')':'');
-b.onclick=()=>{if(pg==='rr')$q('#rr [data-r="'+a+'"]')?.click();else if(a==='print')printPO();else $q('#pc [data-c="'+(a==='xls'?'csv':a)+'"]')?.click()};return b}))},200)})()</script></body></html>
+b.onclick=()=>{if(pg==='rr')$q('#rr [data-r="'+a+'"]')?.click();else if(a==='print')printPO();else $q('#pc [data-c="'+(a==='xls'?'csv':a)+'"]')?.click()};return b}))},200)})()</script><style>
+.mwPg{font:800 24px Segoe UI,Tahoma;color:#fff;text-align:center;white-space:nowrap;pointer-events:none;border-bottom:3px solid #1eace3;padding:0 6px 4px;animation:mwPg .45s ease-out}
+header .mwPg{margin-inline:auto}
+#mwPgQt{position:fixed;top:50px;left:50%;translate:-50% 0;z-index:2147483050;font-size:20px}
+.mwPg[hidden]{display:none!important}
+@keyframes mwPg{from{opacity:0;transform:translateY(-10px)}}
+@media (max-width:760px){header .mwPg{order:9;width:100%;font-size:17px}#mwPgQt{font-size:14px}}
+@media (prefers-reduced-motion:reduce){.mwPg{animation:none}}
+@media print{.mwPg{display:none!important}}
+</style><script>(()=>{const mk=id=>{const e=document.createElement('div');e.id=id;e.className='mwPg';e.setAttribute('role','heading');e.setAttribute('aria-level','2');e.hidden=true;return e},h=mk('mwPgHd'),q=mk('mwPgQt');
+setInterval(()=>{const logo=document.querySelector('header>img[alt="Logo"]');if(!logo)return;const box=logo.nextElementSibling;if(!h.isConnected)box.after(h);if(!q.isConnected)document.body.append(q);
+const tab=document.querySelector('#mwTabs:not([hidden]) button.on'),t=tab?tab.textContent:'',o=document.getElementById('qt'),inQt=!!o&&!o.hidden&&getComputedStyle(o).display!=='none';
+for(const [e,on] of [[h,t&&!inQt],[q,t&&inQt]]){if(e.textContent!==t)e.textContent=t;if(e.hidden===!!on)e.hidden=!on}},200)})()</script></body></html>
