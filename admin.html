@@ -159,8 +159,9 @@ VIEW.Records=()=>{const f=inp('Search number, client or user code'),box=h('div')
    h('p',{textContent:'Customer: '+(x.name||x.client||r[4]||'—')+'   Phone: '+(x.phone||'—')+'   VAT No: '+(x.cvat||'—')}),h('p',{textContent:'Salesman: '+r[1]+'   Updated: '+new Date(r[7]).toLocaleString('en-GB')}),
    table(['#','Item code','Description','Origin','Grade','Qty','Unit price','Amount'],it.map((i,k)=>[k+1,i.code,i.desc||i.size,i.origin,i.grade,i.qty,m(i.unit),m(i.qty*i.unit)])),
    h('h3',{textContent:'Subtotal SAR '+m(sub)+' · VAT '+m(vat)+' · Total '+m(sub+vat)})));view.scrollIntoView()};
- const list=()=>box.replaceChildren(table(['Updated','Number','Client','User','Type','Status',''],D.records.filter(r=>(r[1]+r[3]+r[4]).toLowerCase().includes(f.value.toLowerCase())).reverse().map(r=>[r[7].replace('T',' ').slice(0,16),r[3],r[4],r[1],r[6]?'Proforma':r[2]==='rrHist'?'Return':'Quotation',r[5]||'active',btn('👁 View',()=>open(r))])));
- f.oninput=list;list();return[card('Quotations, proformas and returns',f,box),view]};
+ const all=h('input',{type:'checkbox',style:'width:auto',checked:!!window.showHidden}),lab=h('label',{},all,' Show hidden records');
+ const list=()=>box.replaceChildren(table(['Updated','Number','Client','User','Type','Status','',''],D.records.filter(r=>(all.checked||r[9]!=='yes')&&(r[1]+r[3]+r[4]).toLowerCase().includes(f.value.toLowerCase())).reverse().map(r=>[r[7].replace('T',' ').slice(0,16),r[3],r[4],r[1],r[6]?'Proforma':r[2]==='rrHist'?'Return':'Quotation',r[5]||'active',btn('👁 View',()=>open(r)),btn(r[9]==='yes'?'↩ Unhide':'🚫 Hide',()=>act('adHide',{key:r[0],hide:r[9]!=='yes'}))])));
+ all.onchange=()=>{window.showHidden=all.checked;list()};f.oninput=list;list();return[card('Quotations, proformas and returns',f,lab,box),view]};
 const main=document.getElementById('main'),sortBy=(th,d)=>{const t=th.closest('table'),k=th.cellIndex,rows=[...t.rows].slice(1),val=r=>r.cells[k]?.textContent.trim()||'';
  rows.sort((a,b)=>{const x=val(a),y=val(b),n=/^[\d.]+$/,p=/\d{4}/;return d*(n.test(x)&&n.test(y)?x-y:p.test(x)&&Date.parse(x)&&Date.parse(y)?Date.parse(x)-Date.parse(y):x.localeCompare(y,undefined,{numeric:true}))});
  t.querySelectorAll('th').forEach(h=>delete h.dataset.d);th.dataset.d=d;rows.forEach(r=>r.parentNode.append(r))};

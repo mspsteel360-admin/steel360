@@ -3722,18 +3722,19 @@ window.MW={async gate(next){if(ADM)return next();if(busy||token)return;
  if(!c)return next();if(pw.length<8)return err('Password needs at least 8 characters · كلمة المرور 8 خانات على الأقل');if(window.gsNew&&pw.length<8)return err('New password needs at least 8 characters · كلمة المرور 8 خانات على الأقل');if(window.gsNew&&pw!==$('smPw2').value)return err('Passwords do not match · كلمتا المرور غير متطابقتين');
  busy=true;err('Connecting… · جاري الاتصال');
  try{const lang=document.querySelector('[name=smLang]:checked');
-  const r=await api({a:'login',code:c,pw,pw2:$('smPw2').value,profile:{name:$('smName').value,mobile:$('smMob').value,email:$('smMail').value,lang:lang?lang.value:''}});
+  if(window.gsNew){const bad=!/\p{L}{2}/u.test($('smName').value)?'Enter your name · أدخل اسمك':!/^\+?\d{9,15}$/.test($('smMob').value.replace(/[\s()-]/g,''))?'Enter a valid mobile number · أدخل رقم جوال صحيح':!lang?'Choose a language · اختر اللغة':'';if(bad){busy=false;return err(bad)}}
+  const r=await api({a:'login',signup:!!window.gsNew,code:c,pw,pw2:$('smPw2').value,profile:{name:$('smName').value,mobile:$('smMob').value,email:$('smMail').value,lang:lang?lang.value:''}});
   if(r.photo&&!window.picked)localStorage.setItem('smPhoto',r.photo);else if((localStorage.getItem('gsOwner')||c)!==c)localStorage.removeItem('smPhoto');
 if(localStorage.getItem('gsOwner')&&localStorage.getItem('gsOwner')!==c)[...TYPES,'qtDraft','gsSent'].forEach(k=>localStorage.removeItem(k));put('gsOwner',c);
   const sent=get('gsSent',{});for(const type of TYPES){const list=get(type,[]),ids=new Set(list.map(x=>String(x.id)));
    for(const x of r.records)if(x.type===type){const o=JSON.parse(x.data);if(!ids.has(String(o.id))){list.push(o);sent[type+'|'+o.id]=x.data}}put(type,JSON.stringify(list))}
   put('gsSent',JSON.stringify(sent));
   const keep=['smName','smMob','smMail'].map(i=>$(i).value),a=get('smAuth',{});delete a[c];put('smAuth',JSON.stringify(a));window.gsNew=!r.profile.mobile||!r.profile.name;$('smCode').dispatchEvent(new Event('input'));
-  ['name','mobile','email'].forEach((k,n)=>{const id=['smName','smMob','smMail'][n];$(id).value=keep[n]||r.profile[k]||''});$('smPw').value=pw;
+  ['name','mobile','email'].forEach((k,n)=>{const id=['smName','smMob','smMail'][n];$(id).value=r.profile[k]||keep[n]||''});$('smPw').value=pw;
   {const x=document.querySelector('[name=smLang][value="'+((lang&&lang.value)||r.profile.lang||'en')+'"]');if(x)x.checked=true}
   $('smPw2').value=pw;err('');busy=false;
   await next();if(window.SM){code=c;token=r.token;put("gsSess",JSON.stringify({code,token,exp:$("rem7")?.checked?parseInt(r.token):0}));start()}
- }catch(e){if(e.message.startsWith('New password')){window.gsNew=true;const a=get('smAuth',{});delete a[c];put('smAuth',JSON.stringify(a));$('smCode').dispatchEvent(new Event('input'))}err(e.message)}finally{busy=false}}};
+ }catch(e){if(window.gsNew&&e.message.startsWith('New password')){window.gsNew=true;const a=get('smAuth',{});delete a[c];put('smAuth',JSON.stringify(a));$('smCode').dispatchEvent(new Event('input'))}err(e.message)}finally{busy=false}}};
 if(ADM){const pb=document.createElement('button');pb.type='button';pb.textContent='📢 Publish to all users · نشر للجميع';
  pb.style.cssText='position:fixed;bottom:12px;right:12px;z-index:99998;padding:12px 16px;border:0;border-radius:24px;background:#0c2340;color:#fff;font-weight:700';
  pb.onclick=async()=>{const v=localStorage.getItem('steelCfg');if(!v)return alert('Nothing to publish yet. Save a price or setting first.');
@@ -3948,4 +3949,26 @@ html body.mw-tabbed #mwUpd{top:52px!important}
 #pcT tr:nth-child(odd) td{background:#f5f8fc}#pcT td:nth-child(7),#pcT td:nth-child(8){font-weight:800;font-size:16px}
 #pcT td:nth-child(9){white-space:nowrap;font-weight:800;color:#0d6b34}#pcT tr.low td{background:#ffe3e3}#pcT tr.low td:nth-child(9){color:#b3261e}
 #pcT tr.bad td{background:#f7b4b4;color:#6b0000}#pcT tr.bad td:nth-child(9){background:#b3261e;color:#fff}
-#pcTot{text-align:end;color:#0c2340;font-size:20px}</style></body></html>
+#pcTot{text-align:end;color:#0c2340;font-size:20px}</style><script>(()=>{const G=i=>document.getElementById(i),go=G("smGo"),code=G("smCode"),name=G("smName"),back=G("smBack"),user=G("lgUser");if(!go||!code||!user)return;
+const note=document.createElement("p");note.id="smModeNote";note.style.cssText="grid-column:1/-1;margin:6px 0;padding:8px;border-radius:8px;background:#eef6fc;color:#0c2340;font:600 13px/1.6 'Segoe UI',Tahoma,Arial";
+const sw=document.createElement("button");sw.type="button";sw.id="smMode";sw.style.cssText="grid-column:1/-1;width:100%;margin-top:8px;padding:11px;border:2px solid #1180bd;border-radius:8px;background:#fff;color:#0c4a75;font-weight:700;cursor:pointer";
+code.closest("label").before(note);back.before(sw);
+let auto="",names={},timer;
+const paint=()=>{const up=!!window.gsNew;
+note.textContent=up?"Sign up: for first-time users only. · حساب جديد: للمستخدمين لأول مرة فقط":"Sign in only if you are an existing user. Sign up if you are using this for the first time. · سجل الدخول إذا كان لديك حساب، وإذا كانت هذه أول مرة فاختر حساب جديد";
+sw.textContent=up?"I already have an account: Sign in · لدي حساب":"First time here? Sign up · أول مرة؟ حساب جديد";
+go.textContent=up?"Sign up · إنشاء الحساب":"Sign in · تسجيل الدخول"};
+const fill=()=>{const l=document.querySelector("[name=smLang]:checked")?.value||"en",n=names[l]||names.en||names.ar||"";if(window.gsNew&&(!name.value||name.value===auto)){name.value=n;auto=n}};
+const look=()=>{clearTimeout(timer);names={};if(name.value===auto)name.value="";auto="";if(!window.gsNew)return;
+timer=setTimeout(async()=>{const c=code.value.trim().toUpperCase();if(!c||!/^https:/.test(window.API||""))return;
+try{const r=await(await fetch(window.API,{method:"POST",body:JSON.stringify({a:"who",code:c})})).json();if(code.value.trim().toUpperCase()!==c)return;names=r;fill()}catch(e){}},600)};
+const mode=up=>{window.gsNew=up;const c=code.value;code.dispatchEvent(new Event("input",{bubbles:true}));code.value=c;if(up){name.value="";G("smMob").value=G("smMail").value="";auto=""}paint();look()};
+sw.onclick=()=>mode(!window.gsNew);
+code.addEventListener("input",ev=>{if(ev.isTrusted){look()}});
+document.querySelectorAll("[name=smLang]").forEach(r=>r.addEventListener("change",fill));
+user.addEventListener("click",()=>{window.gsNew=false;code.dispatchEvent(new Event("input"));paint()});
+/* switch the header language: show the matching spelling of the name */
+new MutationObserver(async()=>{const s=window.SM;if(!s||!/^https:/.test(window.API||""))return;const l=document.documentElement.lang==="ar"||document.documentElement.dir==="rtl"?"ar":"en";
+try{const r=await(await fetch(window.API,{method:"POST",body:JSON.stringify({a:"who",code:s.code})})).json();if(r[l]&&[r.en,r.ar].includes(s.name)&&s.name!==r[l]){s.name=r[l];try{localStorage.setItem("smProfile",JSON.stringify(s))}catch(e){}dispatchEvent(new Event("qt-login"))}}catch(e){}}).observe(document.documentElement,{attributes:true,attributeFilter:["dir"]});
+paint()})()</script>
+</body></html>
