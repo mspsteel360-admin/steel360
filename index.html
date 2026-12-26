@@ -3953,7 +3953,9 @@ html body.mw-tabbed #mwUpd{top:52px!important}
 const note=document.createElement("p");note.id="smModeNote";note.style.cssText="grid-column:1/-1;margin:6px 0;padding:8px;border-radius:8px;background:#eef6fc;color:#0c2340;font:600 13px/1.6 'Segoe UI',Tahoma,Arial";
 const sw=document.createElement("button");sw.type="button";sw.id="smMode";sw.style.cssText="grid-column:1/-1;width:100%;margin-top:8px;padding:11px;border:2px solid #1180bd;border-radius:8px;background:#fff;color:#0c4a75;font-weight:700;cursor:pointer";
 code.closest("label").before(note);back.before(sw);
-let auto="",names={},timer;
+let auto="",names={},timer,stash="";
+const photo=up=>{if(up){window.picked=0;stash=localStorage.getItem("smPhoto")||stash;localStorage.removeItem("smPhoto")}else if(stash&&!window.picked){localStorage.setItem("smPhoto",stash)}
+const x=document.createElement("i");document.body.append(x);x.remove()};
 const paint=()=>{const up=!!window.gsNew;
 note.textContent=up?"Sign up: for first-time users only. · حساب جديد: للمستخدمين لأول مرة فقط":"Sign in only if you are an existing user. Sign up if you are using this for the first time. · سجل الدخول إذا كان لديك حساب، وإذا كانت هذه أول مرة فاختر حساب جديد";
 sw.textContent=up?"I already have an account: Sign in · لدي حساب":"First time here? Sign up · أول مرة؟ حساب جديد";
@@ -3962,13 +3964,29 @@ const fill=()=>{const l=document.querySelector("[name=smLang]:checked")?.value||
 const look=()=>{clearTimeout(timer);names={};if(name.value===auto)name.value="";auto="";if(!window.gsNew)return;
 timer=setTimeout(async()=>{const c=code.value.trim().toUpperCase();if(!c||!/^https:/.test(window.API||""))return;
 try{const r=await(await fetch(window.API,{method:"POST",body:JSON.stringify({a:"who",code:c})})).json();if(code.value.trim().toUpperCase()!==c)return;names=r;fill()}catch(e){}},600)};
-const mode=up=>{window.gsNew=up;const c=code.value;code.dispatchEvent(new Event("input",{bubbles:true}));code.value=c;if(up){name.value="";G("smMob").value=G("smMail").value="";auto=""}paint();look()};
+const mode=up=>{window.gsNew=up;photo(up);const c=code.value;code.dispatchEvent(new Event("input",{bubbles:true}));code.value=c;if(up){name.value="";G("smMob").value=G("smMail").value="";auto=""}paint();look()};
 sw.onclick=()=>mode(!window.gsNew);
 code.addEventListener("input",ev=>{if(ev.isTrusted){look()}});
 document.querySelectorAll("[name=smLang]").forEach(r=>r.addEventListener("change",fill));
-user.addEventListener("click",()=>{window.gsNew=false;code.dispatchEvent(new Event("input"));paint()});
+user.addEventListener("click",()=>{if(window.gsNew)photo(false);window.gsNew=false;code.dispatchEvent(new Event("input"));paint()});
 /* switch the header language: show the matching spelling of the name */
 new MutationObserver(async()=>{const s=window.SM;if(!s||!/^https:/.test(window.API||""))return;const l=document.documentElement.lang==="ar"||document.documentElement.dir==="rtl"?"ar":"en";
 try{const r=await(await fetch(window.API,{method:"POST",body:JSON.stringify({a:"who",code:s.code})})).json();if(r[l]&&[r.en,r.ar].includes(s.name)&&s.name!==r[l]){s.name=r[l];try{localStorage.setItem("smProfile",JSON.stringify(s))}catch(e){}dispatchEvent(new Event("qt-login"))}}catch(e){}}).observe(document.documentElement,{attributes:true,attributeFilter:["dir"]});
 paint()})()</script>
+<style id="pcFull">
+#pc>div{max-width:none!important;width:100%;min-height:100%;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,24vw,460px);column-gap:16px;align-content:start}
+#pc>div>*{grid-column:1;min-width:0}
+#pc>div>#pcHead{grid-column:1/-1}
+#pc>div>#pcPv{grid-column:2;grid-row:2/span 20;align-self:start;position:sticky;top:8px}
+#pc #pcPv #pvPane{display:block!important;width:100%!important;margin:0!important;position:static!important;max-height:none!important}
+@media(max-width:900px){#pc>div{display:block}#pc>div>#pcPv{position:static;margin:10px 0}}
+</style>
+<script>(()=>{const pc=document.getElementById("pc"),pane=document.getElementById("pvPane");if(!pc||!pane)return;
+const slot=document.createElement("div");slot.id="pcPv";pc.firstElementChild.append(slot);
+const home=document.createComment("pvPane");pane.before(home);let was3d=false;
+const sync=()=>{const open=!pc.hidden,here=pane.parentNode===slot;if(open===here)return;
+if(open){was3d=pane.classList.contains("show3d");slot.append(pane);pane.classList.add("show3d")}
+else{home.after(pane);pane.classList.toggle("show3d",was3d)}
+window.calc?.();dispatchEvent(new Event("resize"))};
+new MutationObserver(sync).observe(pc,{attributes:true,attributeFilter:["hidden"]});sync()})()</script>
 </body></html>
