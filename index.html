@@ -3724,7 +3724,7 @@ const isNew=(k,v)=>{const old=localStorage.getItem(k);localStorage.setItem(k,v);
   const sent=get('gsSent',{});for(const c of ch)if(r.done.includes(c.id)){const k=c.type+'|'+c.id;if(c.deleted)delete sent[k];else sent[k]=c.data}put('gsSent',JSON.stringify(sent));
   chat=r.chat;paint();window.MWchat?.(chat);let fresh_=false;if(r.stock){put('stockData',r.stock);$('gsB').textContent='Stock updated: tap to reload · تم تحديث المخزون';if(isNew('seenStock',JSON.parse(r.stock).date)){fresh_=true;$('gsB').hidden=false}}
    if(r.cfg){put('steelCfg',r.cfg);try{Object.assign(CFG,typeof r.cfg==='string'?JSON.parse(r.cfg):r.cfg);applyCfg();calc();if(isNew('seenCfg',CFG.ts)){fresh_=true;$('gsB').hidden=false}}catch(e){console.warn(e)}}
-   if(fresh_&&$('stock').textContent==='[]')setTimeout(()=>location.reload(),300);
+   if((fresh_||r.stock)&&$('stock').textContent==='[]')setTimeout(()=>location.reload(),300);
  }catch(e){msg=m;console.warn(e);if(/log in again/i.test(e.message)){token="";localStorage.removeItem("gsSess");$("outBtn").click();setTimeout(()=>location.reload(),500);return}note("Not saved to Google Sheet: "+e.message)}finally{busy=false}}
  function note(t){let n=$("gsErr");if(!n){n=document.createElement("button");n.id="gsErr";n.type="button";n.style.cssText="position:fixed;top:4px;left:50%;transform:translateX(-50%);z-index:100002;background:#b3261e;color:#fff;border:0;border-radius:8px;padding:8px 14px";n.onclick=()=>n.remove();document.body.append(n)}n.textContent=t}
  addEventListener("qt-login",()=>setTimeout(()=>{const x=get("gsSess",null);if(!ADM&&!token&&x&&window.SM&&x.code===SM.code){code=x.code;token=x.token;start()}},1500));
