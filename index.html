@@ -3408,8 +3408,12 @@ addEventListener("pagehide",()=>{if(!box.hidden)save()});
 box.addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(!b)return;const a=b.dataset.r,say=t=>G("rrMsg").textContent=t;
  if(["print","wa","copy","xls"].includes(a)&&!sure){const miss=[["branch","Branch"],["client","Client name"],["clientNo","Client no."]].filter(([k])=>!String(R[k]||"").trim());
   if(miss.length){say("Required: "+miss.map(x=>x[1]).join(", "));box.querySelector('[data-k="'+miss[0][0]+'"]').focus();box.querySelector('[data-k="'+miss[0][0]+'"]').scrollIntoView({block:"center"});return}
-  save();const c=G("rrSheet").cloneNode(true);c.querySelectorAll("input,textarea").forEach(x=>{const d=document.createElement("div");d.style.whiteSpace="pre-wrap";d.textContent=x.value;x.replaceWith(d)});c.querySelectorAll(".np").forEach(x=>x.remove());const h=c.innerHTML.replace(/ id="[^"]*"/g,"");
-  const m=document.createElement("div");m.id="rrAsk";m.innerHTML='<div id="rrSheet" class="pv">'+h+'</div><div class="q" role="dialog" aria-modal="true"><b>Are all the details entered correct?<br>هل جميع البيانات المدخلة صحيحة؟</b><button type="button">Yes · نعم</button><button type="button">No · لا</button></div>';box.append(m);
+  save();document.getElementById("rrAsk")?.remove();
+  const row=(t,v)=>String(v||"").trim()?'<tr><th>'+t+'</th><td dir="auto">'+E(v)+'</td></tr>':"",join=(...v)=>v.filter(Boolean).join(" · ");
+  const info=row("Receipt no. · رقم السند",R.no)+row("Date · التاريخ",R.date)+row("Branch · الفرع",R.branch)+row("Client name · اسم العميل",R.client)+row("Client no. · رقم العميل",R.clientNo)
+   +row("Return invoice · الفاتورة المرتجعة",join(R.inv,R.invDate,R.so&&"SO "+R.so))+row("Alternative invoice · الفاتورة البديلة",join(R.inv2,R.invDate2,R.so2&&"SO "+R.so2,R.tot2))+row("Reason · سبب الإرجاع",R.reason);
+  const items=used().map((i,n)=>'<li><b dir="auto">'+(n+1)+'. '+E(join(i.code,i.desc,i.origin,i.grade)||"—")+'</b><span dir="ltr">'+E(i.qty||0)+' × '+money(+i.unit||0)+' + VAT = '+money(line(i).price)+'</span>'+(i.rem?'<span dir="auto">'+E(i.rem)+'</span>':"")+'</li>').join("");
+  const m=document.createElement("div");m.id="rrAsk";m.innerHTML='<div class="sum" role="dialog" aria-modal="true" aria-label="Check the details"><div class="body"><h3>Check the details · راجع البيانات</h3><table>'+info+'</table><h4>Items · الأصناف ('+used().length+')</h4>'+(items?'<ul>'+items+'</ul><p class="tot">Total incl. VAT · الإجمالي: <bdi>'+money(total())+'</bdi></p>':'<p>No items entered · لا توجد أصناف</p>')+'</div><div class="q"><b>Are all the details entered correct?<br>هل جميع البيانات المدخلة صحيحة؟</b><button type="button">Yes · نعم</button><button type="button">No · لا</button></div></div>';document.body.append(m);
   const [y,no]=m.querySelectorAll(".q button");no.onclick=()=>m.remove();y.onclick=()=>{m.remove();sure=true;b.click();sure=false};y.focus();return}
  if(a==="close"){save();open(false)}else if(a==="new"){save();R=fresh();draw()}else if(a==="save"){save();if(!used().length&&!R.client&&!R.clientNo&&!R.inv)say("Enter a client or item first")}
  else if(a==="print"){save();print()}else if(a==="wa"){save();window.open("https://wa.me/?text="+encodeURIComponent(text()),"_blank")}
@@ -3565,6 +3569,25 @@ i.style.cssText="left:"+(r.right-120)+"px;top:"+(r.top-3)+"px;width:120px;height
 let open=true;const done=save=>{if(!open)return;open=false;const v=i.value;i.remove();removeEventListener("scroll",off,true);if(save&&v!==was){const p=document.getElementById("ppc");p.value=v;p.dispatchEvent(new Event("change",{bubbles:true}))}};
 const off=()=>done(false);addEventListener("scroll",off,true);
 i.onblur=()=>done(true);i.onkeydown=k=>{k.stopPropagation();if(k.key==="Enter"){k.preventDefault();done(true)}if(k.key==="Escape")done(false)}})})()</script>
+<style>html body #rrAsk{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(6,18,36,.75);overflow:hidden}
+#rrAsk .sum{display:flex;flex-direction:column;width:min(520px,100%);max-height:100%;background:#fff;color:#0c2340;border-radius:14px;overflow:hidden;font:14px "Segoe UI",Tahoma,Arial;direction:ltr;text-align:left}
+#rrAsk .body{overflow:auto;padding:14px 18px;min-height:0}#rrAsk h3{margin:0 0 8px;font-size:17px}#rrAsk h4{margin:12px 0 4px}
+#rrAsk table{width:100%;border-collapse:collapse}#rrAsk th,#rrAsk td{border:0;border-bottom:1px solid #e3e9f1;background:none;padding:5px 4px;vertical-align:top;text-align:left;color:#0c2340}#rrAsk th{width:46%;font-weight:600;color:#56708c}#rrAsk td{font-weight:700;overflow-wrap:anywhere;white-space:pre-wrap}
+#rrAsk ul{list-style:none;margin:0;padding:0}#rrAsk li{padding:6px 0;border-bottom:1px solid #e3e9f1}#rrAsk li b,#rrAsk li span{display:block;text-align:left}#rrAsk .tot{font-weight:800;font-size:16px;margin:10px 0 0}
+html body #rrAsk .q{position:static;border-top:1px solid #d5dde8}
+html body #rrAsk .q button{min-width:96px;padding:10px 22px;border:0;border-radius:8px;background:#14213d;color:#fff;font:700 14px "Segoe UI",Tahoma,Arial;cursor:pointer}</style>
+<style>@media screen and (min-width:901px){
+html body #pc>div{box-sizing:border-box;width:calc(100% - 24px)!important;max-width:1180px!important;margin:8px auto!important;padding:10px 14px!important;grid-template-columns:minmax(0,1fr) 300px!important;column-gap:12px!important;row-gap:8px!important;align-content:start}
+html body #pc #pcHead{margin:0!important;padding:0!important;min-height:0!important}html body #pc #pcHead *{margin:0!important}html body #pc #pcHead div>*:first-child{font-size:17px!important}
+html body #pc>div>.f{margin:0!important;padding:8px 10px!important;gap:8px!important;align-items:center}
+html body #pc input:not([type=checkbox]),html body #pc select,html body #pc>div>.f button{min-height:0!important;height:36px!important;margin:0!important;padding-top:4px!important;padding-bottom:4px!important;font-size:14px!important}
+html body #pc #pcList{width:150px!important;flex:0 0 150px!important}
+html body #pc #pcCust,html body #pc #pcNo{flex:1 1 150px!important;width:auto!important;min-width:0!important}
+html body #pc #pcSug:empty,html body #pc #pcTot:empty{display:none!important}
+html body #pc #pcItem{margin:0!important;padding:8px 14px!important;min-height:0!important;font-size:14px!important;line-height:1.45!important}
+html body #pc #pcT th,html body #pc #pcT td{padding:6px 5px!important;font-size:12.5px!important}
+html body #pc #pcPv{align-self:start}html body #pc #pvPane{padding:8px!important}html body #pc #pvPane #preview{min-height:0!important;padding:8px!important}
+}</style>
 <style id="wideLayout">
 @media(min-width:1200px){
 html body main{max-width:none!important;width:100%!important;box-sizing:border-box;margin:0!important;padding:12px 16px!important;gap:14px!important;grid-template-columns:270px minmax(0,1fr) 310px!important}
