@@ -2356,7 +2356,7 @@ const md=document.createElement("div");md.id="manDlg";md.hidden=true;
 const F=[["cust","Customer name | اسم العميل"],["code","Item code (optional) | رمز الصنف"],["desc","Description | الوصف"],["origin","Origin | المنشأ"],["grade","Grade | الدرجة"],["store","Store | المستودع"],["len","Length (mm) | الطول"],["qty","Qty | الكمية"],["unit","Unit price per piece (SAR) | سعر القطعة"],["rem","Remarks | ملاحظات"]];
 md.innerHTML='<div role="dialog" aria-label="Manual item"><h3 id="manT"></h3>'+F.map(([k,t])=>'<label><span>'+t+'</span><input data-m="'+k+'" autocomplete="off"'+(k==="qty"||k==="unit"||k==="len"?' type="number" min="0" step="any"':"")+'></label>').join("")+'<p id="manMsg" role="status"></p><div><button type="button" data-mb="add">＋ Add item</button><button type="button" data-mb="done">Done</button><button type="button" data-mb="x">Close</button></div></div>';
 document.body.append(md);
-setTimeout(()=>{if(!window.PL)return;const l=document.createElement("datalist");l.id="pcList";PL.PIECE.forEach(([n,m])=>l.append(new Option("min SAR "+m,n)));md.append(l);md.querySelector('[data-m="desc"]').setAttribute("list","pcList")});
+setTimeout(()=>{if(!window.PL)return;const l=document.createElement("datalist");l.id="mpList";PL.PIECE.forEach(([n,m])=>l.append(new Option("min SAR "+m,n)));md.append(l);md.querySelector('[data-m="desc"]').setAttribute("list","mpList")});
 const mf=k=>md.querySelector('[data-m="'+k+'"]'),say2=t=>md.querySelector("#manMsg").textContent=t;
 const manOpen=()=>{md.hidden=false;F.forEach(([k])=>mf(k).value=k==="cust"?Q.name:k==="qty"?1:"");say2("");md.querySelector("#manT").textContent=manPro?"Proforma – manual entry | فاتورة مبدئية":"Quotation – manual entry | عرض سعر";md.querySelector('[data-mb="done"]').textContent=manPro?"Make proforma":"Done";mf(Q.name?"code":"cust").focus()};
 mf("code").addEventListener("change",()=>{const k=mf("code").value.trim().toUpperCase(),r=JSON.parse($("stock").textContent).find(r=>r[1].toUpperCase()===k);if(!r)return;mf("desc").value=r[2];mf("origin").value=r[3]||"";mf("grade").value=r[4]||"";const n=String(r[6]).split("-").pop();mf("len").value=+n>=1000?n:""});
@@ -3595,7 +3595,8 @@ html body #pc .pcF>#pcList,html body #pc .pcF>#pcCust,html body #pc .pcF>#pcNo{f
 <script>addEventListener("DOMContentLoaded",()=>{const box=document.getElementById("pc");if(!box)return;const G=i=>document.getElementById(i);
 const wrap=()=>{const sel=[...box.querySelectorAll("select")].filter(e=>e.id!=="pcList");
 [[G("pcList"),"Saved P.O. · المحفوظة"],[G("pcCust"),"Customer name · اسم العميل"],[G("pcNo"),"P.O. number · رقم أمر الشراء"],[G("pcSize"),"Size or item code · المقاس أو رمز الصنف"],[sel[0],"Origin · المنشأ"],[sel[1],"Grade · الدرجة"],[G("pcPrice"),"P.O. price per pc (SAR) · سعر القطعة"],[G("pcQty"),"Quantity (pcs) · الكمية"]].forEach(([e,t])=>{if(!e||e.parentElement.classList.contains("pcF"))return;const d=document.createElement("div"),n=document.createElement("span");d.className="pcF";n.textContent=t;e.before(d);d.append(n,e);e.setAttribute("aria-label",t)})};
-wrap();new MutationObserver(wrap).observe(box,{childList:true,subtree:true})});</script>
+const saved=()=>{const e=G("pcList"),d=e&&e.parentElement;if(!d||d.querySelector(":scope>.pcL"))return;const n=document.createElement("span");n.className="pcL";n.textContent="Saved P.O. · المحفوظة";if(!d.classList.contains("pcF")){const w=document.createElement("div");w.className="pcF";e.before(w);w.append(n,e)}else if(!d.querySelector(":scope>span"))d.prepend(n)};
+wrap();saved();new MutationObserver(()=>{wrap();saved()}).observe(box,{childList:true,subtree:true})});</script>
 <style id="wideLayout">
 @media(min-width:1200px){
 html body main{max-width:none!important;width:100%!important;box-sizing:border-box;margin:0!important;padding:12px 16px!important;gap:14px!important;grid-template-columns:270px minmax(0,1fr) 310px!important}
@@ -3764,7 +3765,7 @@ const api=async(...a)=>mwSave(await api0(...a));
 const api0=async b=>{if(!/^https:/.test(window.API||''))throw Error('config.js has no web address yet');
  const r=await(await fetch(window.API,{method:'POST',body:JSON.stringify(b)})).json();if(r.error)throw Error(r.error);return r};
 function changes(){const sent=get('gsSent',{}),seen={},out=[];
- for(const type of TYPES)for(const r of get(type,[])){const k=type+'|'+r.id,data=JSON.stringify(r);seen[k]=1;if(sent[k]!==data&&data.length<=49000)out.push({type,id:String(r.id),data})}
+ for(const type of TYPES)for(const r of get(type,[])){const k=type+'|'+r.id,data=JSON.stringify(r);seen[k]=1;if(sent[k]!==data&&data.length<=225000)out.push({type,id:String(r.id),data})}
  for(const k in sent)if(!seen[k]){const [type,id]=k.split('|');out.push({type,id,deleted:true})}
  return out.slice(0,20)}
 let lastProfile='',last=0;
