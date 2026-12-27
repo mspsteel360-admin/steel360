@@ -184,6 +184,8 @@ VIEW['Controls']=()=>{const c={...(cfg().ctl||{})},box=h('div',{});
  box.append(h('h3',{textContent:'Button names (empty = normal name)'}));
  txt('nQ','Quotation button','Quotation');txt('nS','Saved button','Saved');txt('nP','Price check button','Price check');
  box.append(h('h3',{textContent:'Price rule'}));txt('limit','Serious warning when below minimum by (SAR per ton)','65','number');
+ box.append(h('h3',{textContent:'P.O. numbering'}),h('p',{textContent:'One user per line: user code, then the first P.O. number. Example: 1998 1234'}));
+ const po=h('textarea',{rows:5,style:'width:100%;max-width:320px'});po.value=Object.entries(c.po||{}).map(([a,b])=>a+' '+b).join('\n');po.oninput=()=>{c.po={};for(const l of po.value.split('\n')){const m=l.trim().match(/^([A-Za-z0-9-]{1,10})[\s=:,]+(\d{1,9})$/);if(m)c.po[m[1].toUpperCase()]=+m[2]}};box.append(po);
  box.append(h('h3',{textContent:'Sounds'}));chk('sound','Sounds on',true);snd('sAdd','Item added or cleared');snd('sSave','Quotation saved');snd('sWarn','Serious price warning');
  box.append(btn('Publish to all users',async()=>{await publish({ctl:c});say('Published to all users')}));return[box]};
 </script>
