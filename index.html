@@ -1464,7 +1464,7 @@ window.startIntro=function(){
     window.SM={code:code.toUpperCase(),name,mobile,email,lang:lv};if(!adm)try{localStorage.setItem("smProfile",JSON.stringify(SM))}catch(e){}
     back.forEach(e=>e.inert=false);enter(want)};
   $("smGo").onclick=smGo;
-  setTimeout(()=>{try{const s=JSON.parse(localStorage.getItem("gsSess")),p=JSON.parse(localStorage.getItem("smProfile"));if(!s||!p||s.code!==p.code||window.SM)return;$("lgUser").click();window.SM=p;back.forEach(e=>e.inert=false);enter(want);setTimeout(()=>{const k=$("skipIntro");if(k&&k.offsetParent)k.click()},300)}catch(e){console.warn(e)}},400);
+  addEventListener("DOMContentLoaded",()=>setTimeout(()=>{try{const s=JSON.parse(localStorage.getItem("gsSess")),p=JSON.parse(localStorage.getItem("smProfile"));if(!s||!p||s.code!==p.code||window.SM)return;$("lgUser").click();window.SM=p;back.forEach(e=>e.inert=false);enter(want);setTimeout(()=>{const k=$("skipIntro");if(k&&k.offsetParent)k.click()},300)}catch(e){console.warn(e)}},400));
   window.smSaveProfile=async d=>{const A=ui.lang==="ar",a=auth(),k=SM.code,rec=a[k],no=(id,en,arb)=>({id,msg:A?arb:en});
     if(!rec)return no("old","No password is saved for this code on this device. Sign in again.","لا توجد كلمة مرور محفوظة على هذا الجهاز. سجل الدخول مرة أخرى.");
     if(!d.old||await hash(d.old,rec.salt)!==rec.hash)return no("old","Old password is wrong","كلمة المرور القديمة غير صحيحة");
@@ -3536,15 +3536,35 @@ const list=()=>pick.replaceChildren(el("p","szHead",ar()?"أي صنف تقصد؟
 addEventListener("input",ev=>{if(ev.target!==top||busy)return;clearTimeout(tm);const k=top.value.trim().replace(/^w(\s*beam)?\s*[-:]?\s*(?=\d+\s*[-xX*×\s]\s*\d+\s*[-xX*×\s]\s*\d)/i,"");
 if(!/^\d+(\.\d+)?(\s*[-xX*×\s]\s*\d+(\.\d+)?)*\s*[-xX*×]?$/.test(k))return;
 load();if(stock.some(r=>r[0]===k||r[1]===k))return;ev.stopImmediatePropagation();G("clear")&&G("stkInfo")&&(G("stkInfo").textContent="");pick.replaceChildren();tm=setTimeout(()=>show(k.replace(/[-xX*×]\s*$/,"")),600)},true)})()</script>
-<style>html body label#ppcWrap{display:none!important}
+<style>html body aside.res .tile #kpcBtn[hidden]{display:none!important}
+html body aside.res .tile #kpcBtn{display:block;width:100%;margin-top:10px;min-height:40px;border:1.5px solid #1476ae;border-radius:9px;background:#eef7fd;color:#0c2340!important;font:700 14px "Segoe UI",Tahoma,Arial;cursor:pointer}
+html body aside.res .tile #kpcBtn:hover{background:#d9edfb}
+html body aside.res .tile #kpcIn{display:block;width:100%;box-sizing:border-box;margin-top:10px;min-height:40px;padding:6px 10px;border:2px solid #1476ae;border-radius:9px;background:#fff;color:#0c2340!important;font:800 20px "Segoe UI",Tahoma,Arial}
+html body aside.res .tile #kpcIn[hidden]{display:none}
 #totEdit{margin-top:8px;padding:6px 14px;border-radius:8px;border:1px solid #fff;background:transparent;color:#fff;font:700 13px "Segoe UI",Tahoma,Arial;cursor:pointer}
 html body aside.res .tile #totEdit{color:#fff!important}
 html body aside.res .tile #totIn{width:100%;box-sizing:border-box;font-size:24px;font-weight:800;padding:6px 10px;margin-top:8px;border-radius:8px;border:2px solid #ffd24a;background:#fff;color:#0c2340!important}</style>
 <script>(()=>{const el=document.getElementById("kgpc");if(!el)return;const ar=()=>document.documentElement.dir==="rtl",b=document.createElement("button");b.type="button";
-const paint=()=>{const t=ar()?"✎ تعديل الوزن":"✎ Edit kg/pc";if(b.textContent!==t)b.textContent=t};el.parentElement.append(b);paint();new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:["dir"]});
-b.onclick=()=>{const v=prompt(ar()?"الوزن للقطعة (كجم)":"Weight per piece (kg)",el.textContent.replace(/[^\d.]/g,""));if(v===null)return;window.KPC=+v>0?+v:null;window.PPC=null;calc()};
-const reset=e=>{if(window.KPC&&!["price","qty","ppc","ppm"].includes(e.target.id)){window.KPC=null}};addEventListener("input",reset,true);
+const paint=()=>{const t=ar()?"✎ تعديل الوزن":"✎ Edit kg/pc";if(b.textContent!==t)b.textContent=t};b.id="kpcBtn";
+const i=document.createElement("input");i.id="kpcIn";i.type="number";i.min="0";i.step="any";i.hidden=true;
+(el.closest(".tile")||el.parentElement).append(b,i);paint();new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:["dir"]});
+const done=save=>{if(i.hidden)return;i.hidden=true;b.hidden=false;if(save&&i.value!==i.dataset.was){window.KPC=+i.value>0?+i.value:null;window.PPC=null;calc()}};
+b.onclick=()=>{i.value=i.dataset.was=el.textContent.replace(/[^\d.]/g,"");i.placeholder=ar()?"الوزن للقطعة (كجم)":"Weight per pc (kg), then Enter";i.hidden=false;b.hidden=true;i.focus();i.select()};
+i.onblur=()=>done(true);i.onkeydown=e=>{e.stopPropagation();if(e.key==="Enter")done(true);if(e.key==="Escape")done(false)};
+const reset=e=>{if(window.KPC&&!["price","qty","ppc","ppm","kpcIn","ppbIn"].includes(e.target.id)){window.KPC=null}};addEventListener("input",reset,true);
 addEventListener("click",e=>{if(window.KPC&&e.target.closest("#nav button,#clear,#stkPick button,#chips button")){window.KPC=null;setTimeout(calc)}},true)})()</script>
+<style>html body #dl dd:nth-of-type(2){cursor:pointer;min-width:84px;text-align:center;padding:3px 8px;border:1.5px solid #7fc4ee;border-radius:7px}
+html body #dl dd:nth-of-type(2)::after{content:" ✎"}
+#ppbIn{position:fixed;z-index:9000;box-sizing:border-box;padding:3px 6px;border:2px solid #ffd24a;border-radius:7px;background:#fff;color:#0c2340;font:700 15px "Segoe UI",Tahoma,Arial;text-align:center}</style>
+<script>(()=>{const dl=document.getElementById("dl");if(!dl)return;const cell=()=>dl.querySelectorAll("dd")[1];
+const show=()=>{const d=cell(),v=window.PPC>0?(+window.PPC).toFixed(2):"";if(d&&v&&/\d/.test(d.textContent)&&d.textContent!==v)d.textContent=v};
+new MutationObserver(show).observe(dl,{childList:true,characterData:true,subtree:true});
+dl.addEventListener("click",e=>{const d=cell();if(!d||e.target.closest("dd")!==d||!/\d/.test(d.textContent)||document.getElementById("ppbIn"))return;
+const r=d.getBoundingClientRect(),i=document.createElement("input"),was=d.textContent.replace(/[^\d.]/g,"");i.id="ppbIn";i.type="number";i.min="0";i.step="0.01";i.value=was;
+i.style.cssText="left:"+(r.right-120)+"px;top:"+(r.top-3)+"px;width:120px;height:"+(r.height+6)+"px";document.body.append(i);i.focus();i.select();
+let open=true;const done=save=>{if(!open)return;open=false;const v=i.value;i.remove();removeEventListener("scroll",off,true);if(save&&v!==was){const p=document.getElementById("ppc");p.value=v;p.dispatchEvent(new Event("change",{bubbles:true}))}};
+const off=()=>done(false);addEventListener("scroll",off,true);
+i.onblur=()=>done(true);i.onkeydown=k=>{k.stopPropagation();if(k.key==="Enter"){k.preventDefault();done(true)}if(k.key==="Escape")done(false)}})})()</script>
 <style id="wideLayout">
 @media(min-width:1200px){
 html body main{max-width:none!important;width:100%!important;box-sizing:border-box;margin:0!important;padding:12px 16px!important;gap:14px!important;grid-template-columns:270px minmax(0,1fr) 310px!important}
@@ -3731,7 +3751,7 @@ const isNew=(k,v)=>{const old=localStorage.getItem(k);localStorage.setItem(k,v);
  $("outBtn").addEventListener("click",()=>{["gsSess","stockData","steelCfg"].forEach(k=>localStorage.removeItem(k));setTimeout(()=>location.reload(),300)});
 let chat=[],drawn="";
  function paint(){const all=msg?[...chat,{from:"user",t:msg,wait:1}]:chat,k=JSON.stringify(all),L=$("gsL");if(!L||k===drawn)return;drawn=k;L.replaceChildren(...all.map(x=>{const p=document.createElement("p"),i=document.createElement("small");p.className=x.from==="user"?"me":"";p.textContent=x.t;const d=x.at?new Date(x.at):null;i.textContent=(d&&!isNaN(d)?d.toLocaleString("en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})+" ":"")+(x.from==="user"?"· You ➤ "+(x.wait?"🕓":"✓"):"· ⬅ Admin");p.append(i);return p}));L.scrollTop=L.scrollHeight}
- function start(){document.body.insertAdjacentHTML('beforeend','<button type="button" id="gsB" hidden style="position:fixed;top:8px;left:8px;right:8px;z-index:99999;padding:12px;background:#b45309;color:#fff;border:0">New prices: tap to reload · تحديث</button><div id="wa"><div id="gsP" hidden><header><img id="waPic" alt=""><span><b>Muhammed Bilal</b><small>Admin · المسؤول</small></span><button type="button" id="waX" aria-label="Close">✕</button></header><div id="gsL"></div><footer><input id="gsI" maxlength="500" placeholder="Type a message · اكتب رسالة"><button type="button" id="gsS" aria-label="Send">➤</button></footer></div><button type="button" id="gsO">💬 Contact admin · تواصل مع المدير</button></div>');
+ function start(){sessionStorage.setItem('gsLive','1');document.body.insertAdjacentHTML('beforeend','<button type="button" id="gsB" hidden style="position:fixed;top:8px;left:8px;right:8px;z-index:99999;padding:12px;background:#b45309;color:#fff;border:0">New prices: tap to reload · تحديث</button><div id="wa"><div id="gsP" hidden><header><img id="waPic" alt=""><span><b>Muhammed Bilal</b><small>Admin · المسؤول</small></span><button type="button" id="waX" aria-label="Close">✕</button></header><div id="gsL"></div><footer><input id="gsI" maxlength="500" placeholder="Type a message · اكتب رسالة"><button type="button" id="gsS" aria-label="Send">➤</button></footer></div><button type="button" id="gsO">💬 Contact admin · تواصل مع المدير</button></div>');
  $('gsB').onclick=()=>location.reload();$('gsO').onclick=()=>{$('gsP').hidden=!$('gsP').hidden;$('waPic').src=$('creatorPhoto').src;if(!$('gsP').hidden){drawn='';paint();$('gsI').focus();sync(true)}};$('waX').onclick=()=>$('gsP').hidden=true;
  $('gsS').onclick=()=>{const t=$('gsI').value.trim();if(t){msg=msg?msg+'\n'+t:t;$('gsI').value='';paint();sync()}};$('gsI').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')$('gsS').click()};
  sync(true);setInterval(()=>{if(!document.hidden)sync()},15000);setInterval(()=>{if(document.hidden)sync()},60000);let seenV;const peek=async()=>{if(document.hidden||busy||!token)return;try{const r=await api({a:'ver'});if(r.v===undefined)return;if(seenV!==undefined&&r.v!==seenV){if(busy)return;await sync(true)}seenV=r.v}catch(e){}};peek();setInterval(peek,60000);document.addEventListener('visibilitychange',peek);document.addEventListener('visibilitychange',()=>{sync(!document.hidden&&Date.now()-last>60000)})}
@@ -3807,7 +3827,7 @@ new MutationObserver(()=>document.querySelectorAll("body>button").forEach(b=>{if
 .dot{outline:3px solid #e11;outline-offset:1px}.dot:after{content:'●';color:#f22;margin-left:6px}
 @media print{#rpt{display:none!important}}</style>
 <script>(()=>{const G=i=>document.getElementById(i),ls=localStorage;
-try{const x=JSON.parse(ls.getItem('gsSess'));if(x&&!(x.exp>Date.now()))ls.removeItem('gsSess')}catch(e){}
+try{const x=JSON.parse(ls.getItem('gsSess'));if(x&&!(x.exp>Date.now())&&!sessionStorage.getItem('gsLive'))ls.removeItem('gsSess')}catch(e){}
 G('smGo')?.insertAdjacentHTML('beforebegin','<label style="grid-column:1/-1;cursor:pointer"><input type="checkbox" id="rem7" style="width:auto"> Remember my password for 7 days, then it is asked again · تذكرني لمدة 7 أيام</label>');
 let AC;addEventListener('pointerdown',()=>{AC=AC||new AudioContext();AC.resume()},true);
 const tone=bad=>{if(!AC)return;(bad?[330,220]:[660,990]).forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+i*.18);o.stop(AC.currentTime+i*.18+.16)})};
