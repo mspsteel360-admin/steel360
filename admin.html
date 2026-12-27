@@ -75,6 +75,7 @@ async function priceList(slot,file){if(file.size>8e6)return say('PDF must be und
  $('main').replaceChildren(card('Check the '+slot+' minimum prices ('+n.date+')',h('p',{textContent:'Line: item, thickness, widths, origin, SAR per ton. The lower figure of each range is used.'}),box,
   btn('Keep for publishing',()=>{PEND.pdf[slot]={rules:box.value.trim().split('\n'),date:n.date};draw()}),' ',btn('Cancel',draw,'red')))}
 const pick=(accept,fn)=>h('input',{type:'file',accept,onchange:e=>{const f=e.target.files[0];e.target.value='';if(f)Promise.resolve(fn(f)).catch(x=>say(x.message))}});
+const yes_=v=>String(v||'').toLowerCase()==='yes';
 const VIEW={
 Approvals:()=>[card('Price approval requests',table(['Time','User','Items','Status',''],(D.approvals||[]).slice().reverse().map(x=>[x[1].slice(0,24),x[2]+' '+x[3],h('div',{textContent:x[4],style:'white-space:pre'}),x[5],x[5]==='pending'?h('span',{},btn('Approve',()=>act('adApprove',{id:x[0],ok:true})),' ',btn('Reject',()=>act('adApprove',{id:x[0],ok:false}),'red')):''])))],
 'Stock & PDF':()=>[card('Upload stock Excel (.xlsx)',pick('.xlsx',excel)),card('Price list PDFs (10)',h('p',{textContent:'HR coil, CR coil, CP chequered, GI SABIC and GI other are read from the PDF. The others are saved only, so change their prices under Prices.'}),
@@ -82,6 +83,7 @@ Approvals:()=>[card('Price approval requests',table(['Time','User','Items','Stat
 Users:()=>{const wait=D.users.filter(u=>u[4].toLowerCase()!=='yes').length;
  return[card('Users: '+D.users.length+' · waiting or blocked: '+wait,table(['Code','Name','Mobile','Email','Status','Last seen','Device','Actions'],D.users.map(u=>{const ok=u[4].toLowerCase()==='yes';
  return[u[0],h('span',{},u[6]?h('img',{src:u[6],style:'width:36px;height:42px;object-fit:cover;border-radius:6px;vertical-align:middle;margin-inline-end:8px'}):'',u[1]||''),u[2],u[3],ok?'Approved':u[4]==='no'?'Blocked':'Waiting',u[5].slice(0,21),h('span',{},u[7]||'Not recorded yet',h('br'),(u[8]||'').slice(0,21)),h('span',{},ok?btn('Block',()=>act('adUser',{user:u[0],op:'block'}),'red'):btn('Approve',()=>act('adUser',{user:u[0],op:'approve'})),' ',
+ btn(yes_(u[9])?'Remove P.O. access':'Allow P.O. access',()=>act('adUser',{user:u[0],op:'po',on:!yes_(u[9])})),' ',
  btn('Reset password',()=>{if(confirm('Reset password for '+u[0]+'? They set a new one and you approve again.'))act('adUser',{user:u[0],op:'reset'})}),' ',
  btn('Edit',()=>{const name=prompt('Name',u[1]);if(name===null)return;const mobile=prompt('Mobile',u[2]);if(mobile===null)return;const email=prompt('Email',u[3]);if(email!==null)act('adUser',{user:u[0],op:'edit',name,mobile,email})}),' ',
  btn('Set password',()=>{const pw=prompt('New password for '+u[0]);if(pw)act('adUser',{user:u[0],op:'setpw',pw})}),' ',
@@ -124,7 +126,7 @@ let last=null;const mark=()=>{if(!D)return;const n={Approvals:(D.approvals||[]).
  document.querySelectorAll('#nav button').forEach(b=>{if(b.textContent==='Approvals')b.classList.toggle('dot',n.Approvals>0&&tab!=='Approvals');if(b.textContent==='Messages')b.classList.toggle('dot',n.Messages>+localStorage.getItem('adSeen'))});
  if(last){if(n.Approvals>last.Approvals)toast('New approval request');if(n.Messages>last.Messages)toast('New message from a salesman')}last=n};
 new MutationObserver(mark).observe(document.getElementById('nav'),{childList:true});
-setInterval(async()=>{if(S&&D&&tab!=='Approvals'){D=await api('adData')}mark()},15000);
+setInterval(async()=>{if(S&&D&&tab!=='Approvals'&&!document.hidden){const old=JSON.stringify(D);D=await api('adData');if(JSON.stringify(D)!==old&&['Dashboard','Users','Records','Activity'].includes(tab)&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))draw()}mark()},15000);
 </script>
 <script>
 const msgs=VIEW.Messages;VIEW.Messages=()=>{const names=Object.fromEntries(D.users.map(u=>[u[0],u[1]]));
