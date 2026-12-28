@@ -4498,7 +4498,7 @@ if(window.PL){const low=PL.low;PL.low=i=>!isFree()&&low(i)}
 setInterval(()=>{const f=isFree();document.body.classList.toggle("mw-free",f);if(f)document.body.classList.remove("qt-low")},500);</script>
 <style>html body header #svPoBtn[hidden]{display:none!important}</style>
 <style>html body #pcBtn{display:none!important}</style>
-<style>html body #qt #qtSheet .box div{display:grid!important;grid-template-columns:42% minmax(0,1fr);gap:8px;align-items:baseline}html body #qt #qtSheet .box div>:only-child{grid-column:1/-1}
+<style>html body #qt #qtSheet .box{display:grid!important;grid-template-columns:max-content minmax(0,1fr);column-gap:14px;row-gap:2px;align-content:start;align-items:baseline}html body #qt #qtSheet .box>h5{grid-column:1/-1}html body #qt #qtSheet .box>div{display:contents!important}
 html body #qt #qtSheet .box div>span{font-size:13.5px!important;font-weight:800!important;color:#0c2340!important}html body #qt #qtSheet .box div>b{font-size:12px!important;font-weight:500!important;text-align:left!important}
 @media print{html body #qt #qtSheet .box div>span{font-size:10.5px!important}html body #qt #qtSheet .box div>b{font-size:9.5px!important}}</style>
 </body></html>
