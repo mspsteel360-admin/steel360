@@ -4519,17 +4519,39 @@ html body #qt #qtSheet .box div>span{font-size:13.5px!important;font-weight:800!
 <style>html body header #qtBtn{display:none!important}</style>
 <style id="slimHeader">
 @media screen and (min-width:900px){
-html body header.mwTop{flex-wrap:nowrap!important;align-items:center!important;padding:6px 20px!important;gap:12px!important;min-height:0!important}
-html body header.mwTop .h-brand{order:1;flex:1 1 auto!important;min-width:0!important;margin:0!important}
-html body header.mwTop #hdCoin{zoom:.7}
-html body header.mwTop h1{font-size:18px!important;line-height:1.2!important;margin:0!important}
-html body header.mwTop #lblSubtitle{font-size:12px!important;line-height:1.2!important;margin:0!important}
-html body header.mwTop .h-sub{order:2;flex:0 0 auto!important;width:auto!important;margin:0!important;padding:0!important;border:0!important;gap:10px!important;flex-wrap:nowrap!important}
-html body header.mwTop .h-act{order:3;flex:0 0 auto!important;width:auto!important;margin:0!important;flex-wrap:nowrap!important}
-html body header.mwTop #clock{height:40px!important;min-height:0!important;padding-top:2px!important;padding-bottom:2px!important}
-html body header.mwTop #clock b{font-size:15px!important;line-height:1.2!important}
-html body header.mwTop #av{width:36px!important;height:36px!important;min-height:0!important}
-html body header.mwTop .h-act button{min-height:0!important;height:38px!important}
+html body.mw-tabbed{padding-top:44px!important}
+html body header.mwTop{top:44px!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-start!important;padding:4px 14px!important;gap:8px!important;min-height:50px!important;height:auto!important;box-sizing:border-box!important}
+html body header.mwTop>.h-brand{order:1;flex:0 0 180px!important;min-width:0!important;margin:0!important;gap:8px!important}
+html body header.mwTop #hdCoin{zoom:.65}
+html body header.mwTop h1{font-size:13px!important;line-height:1.2!important;margin:0!important;white-space:normal!important}
+html body header.mwTop #lblSubtitle{font-size:10px!important;line-height:1.2!important;margin:0!important;white-space:normal!important}
+html body header.mwTop>.h-sub{order:2;flex:0 1 calc(50% - 345px)!important;min-width:0!important;width:auto!important;margin:0!important;padding:0!important;border:0!important;gap:4px 6px!important;flex-wrap:wrap!important;justify-content:flex-start!important}
+html body header.mwTop>.h-act{order:3;flex:0 1 calc(50% - 150px)!important;min-width:0!important;width:auto!important;margin:0 0 0 auto!important;margin-inline:auto 0!important;gap:4px 6px!important;flex-wrap:wrap!important;justify-content:flex-end!important;align-items:center!important}
+html body header.mwTop #mwActs{display:contents!important}
+html body header.mwTop .h-act button{width:auto!important;min-width:0!important;min-height:0!important;height:30px!important;margin:0!important;padding:0 9px!important;font-size:12px!important}
+html body header.mwTop #clock{height:36px!important;min-height:0!important;padding-top:1px!important;padding-bottom:1px!important}
+html body header.mwTop #clock b{font-size:14px!important;line-height:1.2!important}
+html body header.mwTop #av{width:32px!important;height:32px!important;min-height:0!important}
+html body header.mwTop #hstats>*{padding:2px 7px!important;min-width:0!important}
+html body #wc{display:none!important}
+html body #mwHead#mwHead{background:transparent!important;border:0!important;box-shadow:none!important;pointer-events:none!important}
+html body.mw-page #mwHead#mwHead,html body.qt-on #mwHead#mwHead{z-index:2147483101!important}
+html body.mw-tabbed.mw-page.mw-page #pc,html body.mw-tabbed.mw-page.mw-page #rr{top:calc(44px + var(--hh,56px))!important}
+html body.mw-tabbed #qt#qt{top:44px!important}
+html body #qt #qtBar{top:0;display:flex!important;flex-wrap:wrap!important;justify-content:space-between!important;align-items:center!important;gap:4px!important;padding:5px 14px!important;min-height:50px;box-sizing:border-box}
+html body #qt #qtBar .qtSide{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;width:calc(50% - 150px)}
+html body #qt #qtBar .qtSide.r{justify-content:flex-end}
+html body #qt #qtBar .qtSide button,html body #qt #qtBar #qtClose{width:auto!important;min-height:0!important;height:30px!important;margin:0!important;padding:0 9px!important;font-size:12px!important}
+html body #qt #qtBar .qtSide span{font-size:12px}
+html body #qt #qtBar #qtMsg{flex-basis:100%;text-align:center}
 }
 </style>
+<script id="slimBars">(()=>{const wide=matchMedia('screen and (min-width:900px)');
+function arrange(){if(!wide.matches)return;
+const cr=document.getElementById('hdrCredit'),act=document.querySelector('header.mwTop>.h-act');if(cr&&act&&cr.parentElement!==act)act.prepend(cr);
+const bar=document.getElementById('qtBar');if(!bar)return;const loose=[...bar.children].filter(e=>!e.classList.contains('qtSide')&&e.id!=='qtMsg');if(!loose.length)return;
+bar.querySelectorAll(':scope>.qtSide').forEach(e=>e.remove());const L=document.createElement('div'),R=document.createElement('div');L.className='qtSide l';R.className='qtSide r';let side=L;
+for(const e of loose){if(e.classList.contains('sp')){side=R;e.remove()}else if(e.tagName==='SPAN'&&!e.textContent.trim()&&!e.id){side=L;e.remove()}else side.append(e)}
+bar.prepend(L,R)}
+new MutationObserver(arrange).observe(document.body,{childList:true,subtree:true});arrange()})();</script>
 </body></html>
