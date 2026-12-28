@@ -4435,34 +4435,32 @@ document.addEventListener("click",e=>{if(!P.hidden&&e.target.closest("#pipeUnit"
 <style>#rrSheet.f2 h3{display:block;width:100%;text-align:center!important;margin:10px auto!important}#rrSheet.f2 .hr1{display:block;padding:2px 5px!important;font-size:10px}
 .rrL{max-width:1000px;margin:0 auto 12px}.rrL input{box-sizing:border-box;width:100%;padding:8px;border:1px solid #b8cadb;border-radius:7px;font:inherit}.rrL .row{box-shadow:0 2px 8px #0c234014}.rrL .row button.del{background:#b42318}</style>
 <style>
-#mwHead{position:fixed;top:44px;left:0;right:0;height:46px;box-sizing:border-box;z-index:2147483002;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:0 10px;background:#0c2340;color:#fff;font:800 18px "Segoe UI",Tahoma,Arial}
+#mwHead{position:fixed;top:44px;left:0;right:0;height:46px;box-sizing:border-box;z-index:99998;display:flex;align-items:center;justify-content:center;background:#0c2340;color:#fff;font:800 18px "Segoe UI",Tahoma,Arial}
 #mwHead[hidden]{display:none}
-html body #mwHead button{margin:0!important;width:auto!important;min-height:0!important;cursor:pointer}
-html body #mwHead #mwHeadAv{justify-self:start;width:36px!important;height:36px!important;padding:0!important;border-radius:50%;border:2px solid #c9a34e;background:#fff center/cover;color:#0c2340!important;font-weight:800}
-html body #mwHeadChat{justify-self:end;padding:8px 14px!important;border:0;border-radius:20px;background:#25d366!important;color:#fff!important;font:700 13px "Segoe UI",Tahoma,Arial!important}
 html body.mw-tabbed{padding-top:90px!important}
 html body.mw-tabbed #qt,html body.mw-tabbed #pc,html body.mw-tabbed #rr{top:90px!important}
 html body.mw-tabbed>header{top:90px!important}
-html body #wa,html body #um{z-index:2147483003!important}
+html body #wa{z-index:2147483003!important}
+html body #um{z-index:2147483200!important}
+/* messages appear below the page name */
+html body #toast{top:100px!important;z-index:2147483150!important}
+html body.mw-tabbed #gsErr,html body.mw-tabbed #gsB,html body.mw-tabbed #mwUpd{top:100px!important}
+/* one page name only */
+.mwPg{display:none!important}
+html body.mw-tabbed.mw-page #pc,html body.mw-tabbed.mw-page #rr{top:calc(90px + var(--hh,86px))!important}
 /* only admin may change weight */
 body:not(.mw-admin) :is(#kpcBtn,#kpcIn){display:none!important}
 @media print{#mwHead{display:none!important}html body.mw-tabbed{padding-top:0!important}html body.mw-tabbed #qt,html body.mw-tabbed #rr{top:0!important}}
 </style>
 <script>(()=>{const G=i=>document.getElementById(i);
 const bar=document.createElement('div');bar.id='mwHead';bar.hidden=true;
-const av=document.createElement('button'),title=document.createElement('span'),chat=document.createElement('button');
-av.type=chat.type='button';av.id='mwHeadAv';chat.id='mwHeadChat';
-av.onclick=()=>G('role')?.click();
-chat.onclick=e=>{e.stopPropagation();G('gsO')?.click()};
-bar.append(av,title,chat);document.body.append(bar);
+const title=document.createElement('span');
+bar.append(title);document.body.append(bar);
 const paint=()=>{const tabs=G('mwTabs'),on=!!tabs&&!tabs.hidden,ar=document.documentElement.lang==='ar';
  bar.hidden=!on;bar.dir=ar?'rtl':'ltr';
  const adm=!!document.querySelector('#role.admin')||!!sessionStorage.getItem('adm');document.body.classList.toggle('mw-admin',adm);
  const w=G('stkKg');if(w)w.readOnly=!adm;
  if(!on)return;
- const t=tabs.querySelector('button.on')?.textContent||'';if(title.textContent!==t)title.textContent=t;
- const c=ar?'تواصل مع المدير':'Contact admin';if(chat.textContent!==c)chat.textContent=c;
- const p=localStorage.getItem('smPhoto'),bg=p?'url("'+p+'")':'';if(av.style.backgroundImage!==bg)av.style.backgroundImage=bg;
- const l=p?'':(window.SM?.name||'?')[0];if(av.textContent!==l)av.textContent=l};
+ const t=tabs.querySelector('button.on')?.textContent||'';if(title.textContent!==t)title.textContent=t};
 setInterval(paint,300);paint()})()</script>
 </body></html>
