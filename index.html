@@ -4463,4 +4463,13 @@ const paint=()=>{const tabs=G('mwTabs'),on=!!tabs&&!tabs.hidden,ar=document.docu
  if(!on)return;
  const t=tabs.querySelector('button.on')?.textContent||'';if(title.textContent!==t)title.textContent=t};
 setInterval(paint,300);paint()})()</script>
+<style>
+/* page title badge */
+html body #mwHead{background:linear-gradient(180deg,#12294a,#0c2340)!important;border-bottom:1px solid #1597d466}
+html body #mwHead>span{display:flex;align-items:center;justify-content:center;gap:14px;min-width:280px;height:36px;box-sizing:border-box;padding:0 28px;border:2px solid #1597d4;border-radius:999px;background:linear-gradient(180deg,#1b4a7a,#10315a);box-shadow:0 0 0 3px #1597d433,0 3px 10px #0006,inset 0 1px 0 #ffffff33;font-size:19px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap;text-shadow:0 1px 2px #0008}
+html body #mwHead>span::before,html body #mwHead>span::after{content:"";width:7px;height:7px;background:#5cc8f5;transform:rotate(45deg)}
+html body #mwHead[dir=rtl]>span{letter-spacing:0}
+/* pop-up messages stay below the title */
+html body.mw-tabbed #toast#toast,html body.mw-tabbed #gsErr#gsErr,html body.mw-tabbed #mwUpd#mwUpd{top:100px!important}
+</style>
 </body></html>
