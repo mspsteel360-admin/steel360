@@ -209,6 +209,8 @@ VIEW['Controls']=()=>{const c={...(cfg().ctl||{})},box=h('div',{});
  box.append(h('h3',{textContent:'P.O. numbering'}),h('p',{textContent:'One user per line: user code, then the first P.O. number. Example: 1998 1234'}));
  const po=h('textarea',{rows:5,style:'width:100%;max-width:320px'});po.value=Object.entries(c.po||{}).map(([a,b])=>a+' '+b).join('\n');po.oninput=()=>{c.po={};for(const l of po.value.split('\n')){const m=l.trim().match(/^([A-Za-z0-9-]{1,10})[\s=:,]+(\d{1,9})$/);if(m)c.po[m[1].toUpperCase()]=+m[2]}};box.append(po);
  box.append(h('h3',{textContent:'Sounds'}));chk('sound','Sounds on',true);snd('sAdd','Item added or cleared');snd('sSave','Quotation saved');snd('sWarn','Serious price warning');
+ box.append(h('h3',{textContent:'Price approval per user'}),h('p',{textContent:'Ticked = approval needed below company price. Unticked = no approval and no price warnings. Press Publish after changing.'}));
+ c.free={...(c.free||{})};for(const u of(D?.users||[])){const k=String(u[0]).toUpperCase(),e=h('input',{type:'checkbox',checked:!c.free[k],style:'width:auto'});e.onchange=()=>{if(e.checked)delete c.free[k];else c.free[k]=1};row(u[0]+' '+u[1],e)}
  box.append(btn('Publish to all users',async()=>{await publish({ctl:c});say('Published to all users')}));return[box]};
 </script>
 <style>
