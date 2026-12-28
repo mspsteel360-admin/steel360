@@ -570,7 +570,7 @@ html[dir=rtl] header h1{direction:ltr;text-align:right}
 .pv-zoom #pvReset{font-size:13px;min-width:62px;border-inline:1px solid var(--line)}.pv-zoom button:hover{background:#eaf6fd}.pv-zoom button:disabled{opacity:.3}
 .pv-spec{width:100%;max-width:440px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px}
 #preview .pv-spec svg{width:180px;flex:none}.pv-spec dl{flex:1 1 180px;margin:0;display:grid;grid-template-columns:1fr auto;gap:6px 10px;font-size:13px}
-.pv-spec dd{margin:0;font-weight:700;text-align:end}.pv-spec b{display:inline-block;min-width:24px;color:#e8590c}</style><style>#pvMSub{display:none}@media(max-width:900px){#bdSay{animation:bdFade .3s 3.5s forwards}}@keyframes bdFade{to{opacity:0;visibility:hidden}}</style><style>#info.bad{color:#b3261e;font-weight:700}</style><style>select.ogSel{display:block;width:100%;margin-top:6px;padding:9px;border:1px solid #c5d3e0;border-radius:8px;background:#fff;color:#0c2340;font:600 13px "Segoe UI",Tahoma,Arial}.avail{margin:10px 0;font-weight:700}</style><style>header #svBtn{display:inline-flex!important;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid #1f9d55!important;background:#13733f!important;color:#fff!important;font:700 14px "Segoe UI",Tahoma,Arial;cursor:pointer}</style></head><body>
+.pv-spec dd{margin:0;font-weight:700;text-align:end}.pv-spec b{display:inline-block;min-width:24px;color:#e8590c}</style><style>#pvMSub{display:none}@media(max-width:900px){#bdSay{animation:bdFade .3s 3.5s forwards}}@keyframes bdFade{to{opacity:0;visibility:hidden}}</style><style>#info.bad{color:#b3261e;font-weight:700}</style><style>select.ogSel{display:block;width:100%;margin-top:6px;padding:9px;border:1px solid #c5d3e0;border-radius:8px;background:#fff;color:#0c2340;font:600 13px "Segoe UI",Tahoma,Arial}.avail{margin:10px 0;font-weight:700}</style><style>header :is(#svBtn,#svPoBtn){display:inline-flex!important;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid #1f9d55!important;background:#13733f!important;color:#fff!important;font:700 14px "Segoe UI",Tahoma,Arial;cursor:pointer}</style></head><body>
 
 <div id="intro" hidden role="dialog" aria-label="Welcome">
   <div class="steel-bg"></div>
@@ -2133,8 +2133,8 @@ window.PL={P,DEF,find,msg,msgPc,PIECE,piece,minOf,
       catch(e){rq.disabled=false;rq.textContent=e.message}}}};
 const note=$("minNote");$("price").closest("label,div").append(note);
 const base=calc;calc=function(){base.apply(this,arguments);const min=find(),p=num("price");
-  note.hidden=!min;note.classList.toggle("low",!!(p&&p<min));note.textContent=min?msg(min,p||min)+" (list "+P().date+")":"";
-  const u=window.PPC&&window.LAST&&LAST.unit,kg=window.LAST&&LAST.kg;if(min&&u&&kg){const mp=min*kg/1000;note.classList.toggle("low",u<mp);note.textContent=msgPc(mp,u)+" (list "+P().date+")"}};
+  note.hidden=!min;note.classList.toggle("low",!window.isFree?.()&&!!(p&&p<min));note.textContent=min?(window.isFree?.()?"Mitwalli price · سعر متولي: SAR "+min+" per ton":msg(min,p||min))+" (list "+P().date+")":"";
+  const u=window.PPC&&window.LAST&&LAST.unit,kg=window.LAST&&LAST.kg;if(min&&u&&kg){const mp=min*kg/1000;note.classList.toggle("low",!window.isFree?.()&&u<mp);note.textContent=(window.isFree?.()?"Mitwalli price · سعر متولي: SAR "+money(mp)+" per piece":msgPc(mp,u))+" (list "+P().date+")"}};
 ["org","grd"].forEach(i=>document.addEventListener("input",e=>{if(e.target.id===i)calc()}));
 pick(cur);
 })();
@@ -2602,7 +2602,7 @@ function byNo(){const A=ar(),v=$("qtPiNo").value.trim().replace(/[٠-٩]/g,d=>"�
   if(hit.length>1)return tell((A?"أدخل الرقم كاملاً: ":"Enter the full number: ")+hit.map(x=>x.no).join(", "));
   proFrom(hit[0])}
 function cancelPro(){yesNo(ar()?"إلغاء الفاتورة المبدئية؟ يبقى عرض السعر سارياً.":"Cancel this proforma invoice? The quotation stays active.",()=>{Q.pro="";Q.proCx=day(new Date());keep();draw()})}
-function list(){const t=L(),f=($("qtFind")?.value||"").trim().toLowerCase(),hit=hist().filter(x=>(flt==="cx"?!!x.status:!x.status&&(flt!=="pro"||x.pro||x.proCx))&&(ref(x)+" "+x.no+" "+x.name+" "+arName(x)+" "+(x.cref||"")+" "+(x.company||"")).toLowerCase().includes(f)).sort((a,b)=>window.dkey(a.date).localeCompare(window.dkey(b.date))||a.id-b.id);
+function list(){const t=L(),f=($("qtFind")?.value||"").trim().toLowerCase(),hit=hist().filter(x=>(x.po===true)===(Q.po===true)&&(flt==="cx"?!!x.status:!x.status&&(flt!=="pro"||x.pro||x.proCx))&&(ref(x)+" "+x.no+" "+x.name+" "+arName(x)+" "+(x.cref||"")+" "+(x.company||"")).toLowerCase().includes(f)).sort((a,b)=>window.dkey(a.date).localeCompare(window.dkey(b.date))||a.id-b.id);
   $("qtRows").innerHTML=hit.map(x=>{const sub=r2(x.items.reduce((s,i)=>s+i.unit*i.qty,0)),tot=r2(sub+r2(sub*rate(x)/100));
     return '<div class="row'+(x.status?" x":"")+'"><div><b><bdi>'+E(ref(x))+"</bdi></b> · "+E(x.name||"—")+(x.cref?" · <bdi>"+E(x.cref)+"</bdi>":"")+"<br><bdi>"+E(x.date+" "+(x.time||""))+"</bdi> · "+x.items.length+" "+t.n+" · <bdi>"+m(tot)+"</bdi> "+t.sar+" · "+(x.status?t.cx:t.act)+(x.pro?" · <b>"+(ar()?"فاتورة مبدئية":"Proforma")+"</b>":x.proCx?" · "+(ar()?"فاتورة مبدئية ملغاة":"Proforma cancelled"):"")+'</div><span>'+(x.status||(x.pay==="credit"&&!x.pro)?"":'<button type="button" class="gold" data-a="mkpro" data-n="'+x.id+'">'+(x.pro?(ar()?"عرض الفاتورة المبدئية":"View proforma"):(ar()?"عمل فاتورة مبدئية":"Make proforma"))+"</button> ")+'<button type="button" data-a="open" data-n="'+x.id+'">'+t.open+'</button> <button type="button" class="danger" data-a="rm" data-n="'+x.id+'">'+(ar()?"حذف":"Delete")+"</button></span></div>"}).join("")||"<p>"+(flt==="cx"?(ar()?"لا توجد عروض ملغاة.":"No cancelled quotations."):flt==="pro"?(ar()?"لا توجد فواتير مبدئية محفوظة.":"No saved proforma invoices."):t.none)+"</p>"}
 function draw(){const t=L(),c=co(),q=$("qt");q.dir=ui.dir;q.lang=ui.lang;
@@ -2719,9 +2719,13 @@ addEventListener("popstate",()=>{if(!q.hidden)hide()});
 function hide(){if(!ask.hidden&&askFrom==="new"&&prevQ){Q=prevQ}proNext=false;ask.hidden=true;q.hidden=true;document.body.classList.remove("qt-on");back().forEach(x=>x.inert=false);count();if(window.bdRefresh)bdRefresh()}
 open_.onclick=open2;
 const svB=document.createElement("button");svB.type="button";svB.id="svBtn";open_.after(svB);
-const svCount=()=>{let n=0;try{n=(JSON.parse(localStorage.getItem("qtHist"))||[]).filter(x=>!x.status).length}catch(e){}const v="💾 "+((()=>{try{return JSON.parse(localStorage.getItem("steelCfg")).ctl.nS}catch(e){}})()||(ar()?"المحفوظة":"Saved"))+" ("+n+")";if(svB.textContent!==v)svB.textContent=v};
+const svCount=()=>{let n=0;try{n=(JSON.parse(localStorage.getItem("qtHist"))||[]).filter(x=>!x.status&&x.po!==true).length}catch(e){}const v="💾 "+((()=>{try{return JSON.parse(localStorage.getItem("steelCfg")).ctl.nS}catch(e){}})()||(ar()?"عروض الأسعار المحفوظة":"Saved quotations"))+" ("+n+")";if(svB.textContent!==v)svB.textContent=v};
 svCount();setInterval(svCount,500);
-svB.onclick=()=>{open2();if(q.hidden)return;ask.hidden=true;view="hist";draw()};
+const svPo=document.createElement("button");svPo.type="button";svPo.id="svPoBtn";svPo.hidden=true;svB.after(svPo);
+const poCount=()=>{svPo.hidden=!mwGet_po();let n=0;try{n=(JSON.parse(localStorage.getItem("qtHist"))||[]).filter(x=>!x.status&&x.po===true).length}catch(e){}const v="🧾 "+(ar()?"أوامر الشراء المحفوظة":"Saved P.O.")+" ("+n+")";if(svPo.textContent!==v)svPo.textContent=v;svPo.className=svB.className};
+poCount();setInterval(poCount,500);
+const openSaved=po=>{if(!window.SM)return;mode(po);open2();if(q.hidden)return;ask.hidden=true;view="hist";draw()};
+svB.onclick=()=>openSaved(false);svPo.onclick=()=>openSaved(true);
 const clock=document.createElement("span");clock.id="clock";open_.before(clock);
 const tick=()=>{const d=new Date(),l=ar()?"ar-SA-u-ca-gregory-nu-latn":"en-GB";clock.innerHTML="<b><bdi>"+d.toLocaleTimeString(l,{hour:"2-digit",minute:"2-digit",hour12:true}).toUpperCase()+"</bdi></b><span>"+d.toLocaleDateString(l,{weekday:"long",day:"numeric",month:"short",year:"numeric"})+"</span>"};
 setInterval(tick,1000);tick();if(Q.items.length)record();
@@ -2782,7 +2786,7 @@ body.qt-on #bd{z-index:9460}body.qt-on #bdPanel{z-index:9461}body.qt-on #bdSay{a
 <script>(function(){
 const h=document.querySelector("header"),mk=(c,ids)=>{const d=document.createElement("div");d.className=c;ids.forEach(e=>e&&d.append(e));h.append(d);return d};
 const q=s=>h.querySelector(s),img=q("img"),title=q("h1").parentNode;
-mk("h-brand",[img,title]);mk("h-act",[q("#role"),q("#qtBtn"),q("#svBtn"),q("#admBtn"),q("#testBtn"),q("#langBtn"),q("#outBtn")]);mk("h-sub",[q("#clock"),q("#hstats"),q(".header-crane"),q("#hdrCredit")]);
+mk("h-brand",[img,title]);mk("h-act",[q("#role"),q("#qtBtn"),q("#svBtn"),q("#svPoBtn"),q("#admBtn"),q("#testBtn"),q("#langBtn"),q("#outBtn")]);mk("h-sub",[q("#clock"),q("#hstats"),q(".header-crane"),q("#hdrCredit")]);
 const hello=()=>{if(!window.SM)return;const i=$("intro");if(i&&!i.hidden&&!i.classList.contains("done"))return setTimeout(hello,400);
   const t=document.createElement("div");t.id="toast";t.setAttribute("role","status");t.textContent=ui.lang==="ar"?"👋 أهلاً بك، "+SM.name:"👋 Welcome, "+SM.name+"!";document.body.append(t);setTimeout(()=>t.remove(),4500)};
 addEventListener("qt-login",()=>setTimeout(hello,300));
@@ -3912,8 +3916,8 @@ function run(){const is=on();wrap.hidden=!is;cur_=null;if(!is){ppm.value="";retu
  const L=(+G("len").value||0)/1000,v=+ppm.value,note=G("minNote"),m=find();
  if(v>0&&L&&window.applyUnit&&!busy){const u=Math.round(v*L*100)/100;if(window.PPC!==u){busy=true;applyUnit(u);busy=false}}
  note.hidden=false;if(!m){note.classList.remove("low");note.textContent=G("org").value?"No list price for this origin and thickness · call admin":"Choose origin to see the minimum · اختر المنشأ";return}
- const d=v>0?Math.round((m-v)*100)/100:0;cur_=L?{pmin:Math.round(m*L*100)/100,tol:1*L,byPc:true}:null;note.classList.toggle("low",d>0);
- note.textContent=d<=0?"Minimum SAR "+m+" per metre"+(L?" · "+L+" m = SAR "+Math.round(m*L*100)/100:""):(d>=1?"⛔ SERIOUS WARNING, admin approval required · تحذير شديد، · يلزم اعتماد المسؤول: ":"⚠ Warning · تنبيه: ")+"SAR "+d+" per metre below the minimum of "+m}
+ const d=v>0?Math.round((m-v)*100)/100:0;cur_=L?{pmin:Math.round(m*L*100)/100,tol:1*L,byPc:true}:null;note.classList.toggle("low",!window.isFree?.()&&d>0);
+ note.textContent=window.isFree?.()?"Mitwalli price · سعر متولي: SAR "+m+" per metre"+(L?" · "+L+" m = SAR "+Math.round(m*L*100)/100:""):d<=0?"Minimum SAR "+m+" per metre"+(L?" · "+L+" m = SAR "+Math.round(m*L*100)/100:""):(d>=1?"⛔ SERIOUS WARNING, admin approval required · تحذير شديد، · يلزم اعتماد المسؤول: ":"⚠ Warning · تنبيه: ")+"SAR "+d+" per metre below the minimum of "+m}
 const base=calc;calc=function(){base.apply(this,arguments);run()};
 ppm.addEventListener("input",()=>{if(!(+ppm.value>0)&&window.applyUnit)applyUnit(null);calc()});
 G("clear").addEventListener("click",()=>{ppm.value="";calc()});
@@ -4263,7 +4267,7 @@ body.mw-page #pc,body.mw-page #rr{top:calc(44px + var(--hh,86px))!important}
 #rrSheet{max-width:1180px!important;margin:0 auto!important;border-radius:12px;box-shadow:0 4px 16px rgba(12,35,64,.08)}
 @media print{.mwTop{display:none!important}#rrSheet{box-shadow:none;border-radius:0}}
 
-body.mw-page .mwTop :is(#qtBtn,#svBtn,#pcBtn,#hstats){display:none!important}
+body.mw-page .mwTop :is(#qtBtn,#svBtn,#svPoBtn,#pcBtn,#hstats){display:none!important}
 #mwActs{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-inline-start:auto}
 #mwActs:empty{display:none}
 #mwActs button{--c:#2b74b0;position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--c) 70%,#fff);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 85%,#fff),var(--c));color:#fff;font:700 13px Segoe UI,Tahoma;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25);transition:transform .18s,box-shadow .18s;animation:mwIn .4s cubic-bezier(.2,1.4,.4,1) backwards;animation-delay:calc(var(--i)*55ms)}
@@ -4478,9 +4482,10 @@ html body #mwHead[dir=rtl]>span{letter-spacing:0}
 /* pop-up messages stay below the title */
 html body.mw-tabbed #toast#toast,html body.mw-tabbed #gsErr#gsErr,html body.mw-tabbed #mwUpd#mwUpd{top:100px!important}
 </style>
-<style>body.mw-free #minNote,body.mw-free #mwTon{display:none!important}</style>
+<style>body.mw-free #mwTon{display:none!important}</style>
 <script>/* users the admin freed from price approval: no warnings, no approval */
 window.isFree=()=>{try{return !!JSON.parse(localStorage.getItem("steelCfg")).ctl.free[String(window.SM.code).toUpperCase()]}catch(e){return false}};
 if(window.PL){const low=PL.low;PL.low=i=>!isFree()&&low(i)}
 setInterval(()=>{const f=isFree();document.body.classList.toggle("mw-free",f);if(f)document.body.classList.remove("qt-low")},500);</script>
+<style>html body header #svPoBtn[hidden]{display:none!important}</style>
 </body></html>
