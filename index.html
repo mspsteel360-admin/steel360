@@ -4578,6 +4578,7 @@ html body header.mwTop>.h-sub{flex-basis:calc(50% - 385px)!important}
 html body header.mwTop .h-act button,html body #qt #qtBar .qtSide button,html body #qt #qtBar #qtClose{height:36px!important;padding:0 10px!important;font-size:13px!important}
 }
 </style>
+<style id="noTitleOnWelcome">html body:has(#intro:not([hidden]):not(.done)) #mwHead{display:none!important}</style>
 <script id="slimBars">(()=>{const wide=matchMedia('screen and (min-width:900px)');
 function arrange(){if(!wide.matches)return;
 const cr=document.getElementById('hdrCredit'),act=document.querySelector('header.mwTop>.h-act');if(cr&&act&&cr.parentElement!==act)act.prepend(cr);
@@ -4586,4 +4587,27 @@ bar.querySelectorAll(':scope>.qtSide').forEach(e=>e.remove());const L=document.c
 for(const e of loose){if(e.classList.contains('sp')){side=R;e.remove()}else if(e.tagName==='SPAN'&&!e.textContent.trim()&&!e.id){side=L;e.remove()}else side.append(e)}
 bar.prepend(L,R)}
 new MutationObserver(arrange).observe(document.body,{childList:true,subtree:true});arrange()})();</script>
+
+<style id="smoothTabsCss">html body #mwTabs button{transition:transform .12s,background-color .18s,color .18s!important}</style>
+<script id="smoothTabs">(()=>{
+const G=i=>document.getElementById(i),shown=e=>!!e&&!e.hidden&&getComputedStyle(e).display!=='none';
+/* move the header and page at once, not on the next timer tick */
+const sync=()=>{const h=document.querySelector('.mwTop');if(!h)return;const on=shown(G('pc'))||shown(G('rr'));
+document.body.classList.toggle('mw-page',on);if(on)document.body.style.setProperty('--hh',h.offsetHeight+'px')};
+const seen=new WeakSet(),mo=new MutationObserver(sync);
+const watch=()=>['pc','rr','qt'].forEach(i=>{const e=G(i);if(e&&!seen.has(e)){seen.add(e);mo.observe(e,{attributes:true,attributeFilter:['hidden','style','class']})}});
+new MutationObserver(watch).observe(document.body,{childList:true});watch();
+let last=0,run=0;
+const parts=i=>i===0?[document.querySelector('main')]:i===1?[...(G('pc')?.children||[])]:i===4?[...(G('rr')?.children||[])]:[...(G('qt')?.children||[])];
+const ready=i=>i===0?!['pc','rr','qt'].some(x=>shown(G(x))):shown(G(i===1?'pc':i===4?'rr':'qt'));
+document.addEventListener('click',e=>{const b=e.target.closest('#mwTabs button');if(!b)return;
+const all=[...b.parentNode.children],i=all.indexOf(b),from=all.findIndex(x=>x.classList.contains('on'));
+if(from>-1)last=from;if(i===last)return;const dir=i>last?1:-1;last=i;
+all.forEach(x=>x.className=x===b?'on':'');
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+const n=++run,t0=performance.now(),rtl=document.documentElement.dir==='rtl'?-1:1;
+const step=()=>{if(n!==run)return;if(!ready(i)){if(performance.now()-t0<900)requestAnimationFrame(step);return}
+sync();parts(i).forEach(el=>el?.animate([{opacity:0,transform:`translate3d(${36*dir*rtl}px,0,0)`},{opacity:1,transform:'translate3d(0,0,0)'}],{duration:260,easing:'cubic-bezier(.22,1,.36,1)'}))};
+requestAnimationFrame(step)},true);
+})();</script>
 </body></html>
