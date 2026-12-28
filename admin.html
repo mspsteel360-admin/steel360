@@ -37,6 +37,12 @@ function draw(){$('pg').textContent=tab;$('nav').replaceChildren(...TABS.map(t=>
 setInterval(async()=>{if(S&&D&&tab==='Approvals'&&!document.hidden){D=await api('adData');draw()}},20000);
 const cfg=()=>D.cfg?JSON.parse(D.cfg):JSON.parse(localStorage.getItem('steelCfg')||'{}');
 const publish=c=>{c.ts=Date.now();return act('cfg',{cfg:JSON.stringify(c)})};
+const STORES=['03-KHODARIYAH','03-DALLAH'];
+/* the store chosen at sign-up arrives as a "Store: …" message; a store set by the admin wins */
+function storeCell(u){const k=String(u[0]).toUpperCase(),saved=cfg().ctl?.store?.[k]||'';let signed='';for(const x of D.chat)if(String(x[1]).toUpperCase()===k&&x[2]!=='admin'){const m=String(x[3]).match(/Store: (03-KHODARIYAH|03-DALLAH)/);if(m)signed=m[1]}
+ const save=v=>{const n={...cfg()},ctl={...(n.ctl||{})};ctl.store={...(ctl.store||{})};if(v)ctl.store[k]=v;else delete ctl.store[k];n.ctl=ctl;publish(n)};
+ const s=h('select',{},h('option',{value:'',textContent:'Not set'}),...STORES.map(v=>h('option',{value:v,textContent:v})));s.value=saved||signed;s.onchange=()=>save(s.value);
+ return h('span',{},s,!saved&&signed?h('span',{},h('br'),h('small',{textContent:'From sign-up '}),btn('Save',()=>save(signed))):'')}
 async function excel(file){say('Reading '+file.name+'…');const t=await(await fetch('index.html',{cache:'no-store'})).text();
  const a=t.indexOf('async function unzip'),b=t.indexOf('window.stockBuild='),dm=/DENS\s*=\s*(\{[^}]*\}|\[[^\]]*\])/.exec(t);
  const run=new Function('DENS',t.slice(a,b)+';return async(f,old)=>build(await readXlsx(f),old)')(dm?new Function('return '+dm[1])():{});
@@ -103,8 +109,8 @@ Approvals:()=>[card('Price approval requests',table(['Time','User','Items','Stat
 'Stock & PDF':()=>[card('Upload stock Excel (.xlsx)',pick('.xlsx',excel)),card('Price list PDFs (10)',h('p',{textContent:'HR coil, CR coil, CP chequered, GI SABIC and GI other are read from the PDF. All 10 are read; check each one, then publish.'}),
  table(['Price list','Latest file','Upload PDF'],SLOTS.map(n=>{const f=(D.files||[]).filter(x=>x[1].startsWith(n+' - ')).pop();return[n,f?h('a',{href:f[2],target:'_blank',textContent:f[1].slice(n.length+3)}):'none',pick('.pdf',x=>priceList(n,x))]})))],
 Users:()=>{const wait=D.users.filter(u=>u[4].toLowerCase()!=='yes').length;
- return[card('Users: '+D.users.length+' · waiting or blocked: '+wait,table(['Code','Name','Mobile','Email','Status','Last seen','Device','Actions'],D.users.map(u=>{const ok=u[4].toLowerCase()==='yes';
- return[u[0],h('span',{},u[6]?h('img',{src:u[6],style:'width:36px;height:42px;object-fit:cover;border-radius:6px;vertical-align:middle;margin-inline-end:8px'}):'',u[1]||''),u[2],u[3],ok?'Approved':u[4]==='no'?'Blocked':'Waiting',u[5].slice(0,21),h('span',{},u[7]||'Not recorded yet',h('br'),(u[8]||'').slice(0,21)),h('span',{},ok?btn('Block',()=>act('adUser',{user:u[0],op:'block'}),'red'):btn('Approve',()=>act('adUser',{user:u[0],op:'approve'})),' ',
+ return[card('Users: '+D.users.length+' · waiting or blocked: '+wait,table(['Code','Name','Mobile','Email','Store','Status','Last seen','Device','Actions'],D.users.map(u=>{const ok=u[4].toLowerCase()==='yes';
+ return[u[0],h('span',{},u[6]?h('img',{src:u[6],style:'width:36px;height:42px;object-fit:cover;border-radius:6px;vertical-align:middle;margin-inline-end:8px'}):'',u[1]||''),u[2],u[3],storeCell(u),ok?'Approved':u[4]==='no'?'Blocked':'Waiting',u[5].slice(0,21),h('span',{},u[7]||'Not recorded yet',h('br'),(u[8]||'').slice(0,21)),h('span',{},ok?btn('Block',()=>act('adUser',{user:u[0],op:'block'}),'red'):btn('Approve',()=>act('adUser',{user:u[0],op:'approve'})),' ',
  btn(yes_(u[9])?'Remove P.O. access':'Allow P.O. access',()=>act('adUser',{user:u[0],op:'po',on:!yes_(u[9])})),' ',
  btn('Reset password',()=>{if(confirm('Reset password for '+u[0]+'? They set a new one and you approve again.'))act('adUser',{user:u[0],op:'reset'})}),' ',
  btn('Edit',()=>{const name=prompt('Name',u[1]);if(name===null)return;const mobile=prompt('Mobile',u[2]);if(mobile===null)return;const email=prompt('Email',u[3]);if(email!==null)act('adUser',{user:u[0],op:'edit',name,mobile,email})}),' ',
