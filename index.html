@@ -4546,6 +4546,38 @@ html body #qt #qtBar .qtSide span{font-size:12px}
 html body #qt #qtBar #qtMsg{flex-basis:100%;text-align:center}
 }
 </style>
+<style id="roomyHeader">
+@media screen and (min-width:900px){
+html body header.mwTop{min-height:72px!important;padding:10px 16px!important;gap:12px!important}
+html body header.mwTop>.h-brand{flex:0 0 230px!important;gap:10px!important}
+html body header.mwTop #hdCoin{zoom:.85}
+html body header.mwTop h1{font-size:17px!important}
+html body header.mwTop #lblSubtitle{font-size:12px!important}
+html body header.mwTop>.h-sub{flex:0 1 calc(50% - 420px)!important;gap:6px 8px!important}
+html body header.mwTop>.h-act{flex:0 1 calc(50% - 160px)!important;gap:6px 8px!important}
+html body header.mwTop .h-act button{height:40px!important;padding:0 14px!important;font-size:14.5px!important}
+html body header.mwTop #hdrCredit{font-size:14px!important}
+html body header.mwTop #clock{height:50px!important}
+html body header.mwTop #clock b{font-size:18px!important}
+html body header.mwTop #clock small{font-size:12.5px!important}
+html body header.mwTop #av{width:44px!important;height:44px!important}
+html body header.mwTop #hstats>*{padding:5px 11px!important;font-size:13px!important}
+html body header.mwTop #hstats>* b{font-size:18px!important}
+html body #mwHead#mwHead{height:72px}
+html body #mwHead#mwHead>span{height:46px;font-size:22px}
+html body #qt #qtBar{min-height:72px;padding:10px 16px!important;gap:6px!important}
+html body #qt #qtBar .qtSide{gap:6px 8px;width:calc(50% - 160px)}
+html body #qt #qtBar .qtSide button,html body #qt #qtBar #qtClose{height:40px!important;padding:0 14px!important;font-size:14.5px!important}
+html body #qt #qtBar .qtSide span{font-size:14px}
+}
+/* narrower desktop screens: a little smaller so rows do not crowd */
+@media screen and (min-width:900px) and (max-width:1599px){
+html body header.mwTop>.h-brand{flex-basis:210px!important}
+html body header.mwTop h1{font-size:15px!important}
+html body header.mwTop>.h-sub{flex-basis:calc(50% - 385px)!important}
+html body header.mwTop .h-act button,html body #qt #qtBar .qtSide button,html body #qt #qtBar #qtClose{height:36px!important;padding:0 10px!important;font-size:13px!important}
+}
+</style>
 <script id="slimBars">(()=>{const wide=matchMedia('screen and (min-width:900px)');
 function arrange(){if(!wide.matches)return;
 const cr=document.getElementById('hdrCredit'),act=document.querySelector('header.mwTop>.h-act');if(cr&&act&&cr.parentElement!==act)act.prepend(cr);
