@@ -211,4 +211,11 @@ VIEW['Controls']=()=>{const c={...(cfg().ctl||{})},box=h('div',{});
  box.append(h('h3',{textContent:'Sounds'}));chk('sound','Sounds on',true);snd('sAdd','Item added or cleared');snd('sSave','Quotation saved');snd('sWarn','Serious price warning');
  box.append(btn('Publish to all users',async()=>{await publish({ctl:c});say('Published to all users')}));return[box]};
 </script>
+<style>
+/* page title badge, same as the main app */
+header #pg{flex:0 0 min(340px,100%)!important;margin:2px max(0px,calc(50% - 170px));display:flex;align-items:center;justify-content:center;gap:14px;height:32px;box-sizing:border-box;padding:0 22px;border:2px solid #1597d4;border-radius:999px;background:linear-gradient(180deg,#1b4a7a,#10315a);box-shadow:0 0 0 3px #1597d433,0 3px 10px #0006,inset 0 1px 0 #ffffff33;font-size:16px!important;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap;text-shadow:0 1px 2px #0008}
+header #pg::before,header #pg::after{content:"";width:7px;height:7px;background:#5cc8f5;transform:rotate(45deg)}
+header #pg:empty{display:none}
+[dir=rtl] header #pg{letter-spacing:0}
+</style>
 </body></html>
