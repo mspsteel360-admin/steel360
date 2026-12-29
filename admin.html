@@ -24,7 +24,7 @@ async function api(a,b){let t;try{t=await(await fetch(window.API,{method:'POST',
  if(r.error){if(/log in again/.test(r.error))out();say(r.error);throw Error(r.error)}return r}
 function out(){S=null;sessionStorage.removeItem('adm');login()}
 function login(){$('pg').textContent='Admin login';$('nav').replaceChildren();$('bar').replaceChildren();const c=inp('Admin code'),p=inp('Password','password');
- const note=h('p',{role:'alert'});note.style.color='#b3261e';const go=async()=>{note.textContent='';try{say('Connecting…');const r=await api('adLogin',{code:c.value.trim().toUpperCase(),pw:p.value});S={code:c.value.trim().toUpperCase(),token:r.token,main:r.main};sessionStorage.setItem('adm',JSON.stringify(S));await load()}catch(e){note.textContent='Login failed: '+e.message;$('main').append(note);console.error(e)}};
+ const note=h('p',{role:'alert'});note.style.color='#b3261e';const go=async()=>{note.textContent='';try{say('Connecting…');let pcId=localStorage.getItem('admPc');if(!pcId){pcId=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('admPc',pcId)}const r=await api('adLogin',{code:c.value.trim().toUpperCase(),pw:p.value,pcId});S={code:c.value.trim().toUpperCase(),token:r.token,main:r.main};sessionStorage.setItem('adm',JSON.stringify(S));await load()}catch(e){note.textContent='Login failed: '+e.message;$('main').append(note);console.error(e)}};
  p.onkeydown=e=>{if(e.key==='Enter')go()};$('main').replaceChildren(card('Admin login',c,p,btn('Log in',go)))}
 async function load(){D=await api('adData');say('Up to date');draw()}
 async function act(a,b){await api(a,b);await load();say('Done')}
@@ -107,7 +107,7 @@ const pick=(accept,fn)=>h('input',{type:'file',accept,onchange:e=>{const f=e.tar
 const yes_=v=>String(v||'').toLowerCase()==='yes';
 const VIEW={
 Approvals:()=>[card('Price approval requests',table(['Time','User','Items','Status',''],(D.approvals||[]).slice().reverse().map(x=>[x[1].slice(0,24),x[2]+' '+x[3],h('div',{textContent:x[4],style:'white-space:pre'}),x[5],x[5]==='pending'?h('span',{},btn('Approve',()=>act('adApprove',{id:x[0],ok:true})),' ',btn('Reject',()=>act('adApprove',{id:x[0],ok:false}),'red')):''])))],
-'Stock & PDF':()=>[card('Upload stock Excel (.xlsx)',pick('.xlsx',excel)),card('Price list PDFs (10)',h('p',{textContent:'HR coil, CR coil, CP chequered, GI SABIC and GI other are read from the PDF. All 10 are read; check each one, then publish.'}),
+'Stock & PDF':()=>[card('Upload stock Excel (.xlsx)',pick('.xlsx,.xls',excel)),card('Price list PDFs (10)',h('p',{textContent:'HR coil, CR coil, CP chequered, GI SABIC and GI other are read from the PDF. All 10 are read; check each one, then publish.'}),
  table(['Price list','Latest file','Upload PDF'],SLOTS.map(n=>{const f=(D.files||[]).filter(x=>x[1].startsWith(n+' - ')).pop();return[n,f?h('a',{href:f[2],target:'_blank',textContent:f[1].slice(n.length+3)}):'none',pick('.pdf',x=>priceList(n,x))]})))],
 Users:()=>{const wait=D.users.filter(u=>u[4].toLowerCase()!=='yes').length;
  return[card('Users: '+D.users.length+' · waiting or blocked: '+wait,table(['Code','Name','Mobile','Email','Store','Status','Last seen','Device','Actions'],D.users.map(u=>{const ok=u[4].toLowerCase()==='yes';
