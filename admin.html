@@ -69,8 +69,8 @@ function parse(slot,all,name){
   out.unshift(...sab)}
  if(out.length<(slot==='GI SABIC'||slot==='CP chequered'?2:5))bad();
  return{rules:out,date:d?d[0]:''}}
-const TSPEC={'Main price list':[[187,160,'he1o he1s he2o he2s he3o he3s he4o he4s he5o he5s he1c he2c he3c he4c he5c hj1o hj1s hj1c hj2o hj2s hj2c u30o u30c u80o u80s u80c u140s u140c u220o u220c ujsk ujsc ujs250 upe50 upe80 upe240 ipe80o ipe80c ipe220o ipe220c ipe500s ipe500o ipe500c jis150s jis500s jis150c jis346c jis500c aa80o aa80c aa220 w wc'],
- [330,130,'ang20 ang20c ang40o ang40s ang40c ang100o ang100s ang200o ang200s ang200c uneq kum5 kum10 sq10 sq30 sq60 rb55 rb75 rb40 fl25 fl4 fl12 fl12s fl16 fl16s flW fl3f egi04 egi05 egi08 egi1 egi1000 alz'],
+const TSPEC={'Main price list':[[187,160,'he1o he1s he2o he2s he3o he3s he4o he4s he5o he5s he1c he2c he3c he4c he5c hj1o hj1s hj1c hj2o hj2s hj2c u30o u30c u80o u80s u80c u140s u140c u220o u220c ujsk ujsc ujs250 upe50 upe80 upe240 ipe80o ipe80c ipe220o ipe220c ipe500s ipe500o ipe500c jis150s jis150c jis346s jis346c jis500s jis500c aa80o aa80c aa220 w wc'],
+ [330,130,'ang20 ang20c ang40o ang40s ang40c ang100o ang100s ang200o ang200c uneq kum5 kum10 sq10 sq30 sq60 rb55 rb75 rb40 fl25 fl4 fl12 fl12s fl16 fl16s flW fl3f egi04 egi05 egi08 egi1 egi1000 alz'],
  [493,110,'p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 p12 p13 p14 p15 p16 p17 p18 p19 p20 weld1 weld2']],
 'Tube 1.35-4.00':[[148,30,'tb2 tb4'],[344,30,'ts2 ts4 x100 x2040 x30 x60 x20 x42 x38 x25']],
 'Tube 0.55-0.90':[[167,167,'q16 q25'],[357,95,'q19 q38 q28 q40'],[546,145,'q42 q1938 q36']],
@@ -81,6 +81,7 @@ function parseTable(slot,all){const out={},note={};
   if(slot==='Tube 1.00-1.20'?c.length<K.filter(k=>k!=='*').length+3:c.length!==K.length)throw Error('This PDF layout has changed (rows do not match). Prices not changed.');
   c.forEach((v,n)=>{const k=K[n];if(!k||k==='*')return;out[k]=Math.min(...v.s.split('-').map(Number));
    note[k]=all.filter(i=>Math.abs(i.y-v.y)<4&&i.x<v.x&&i.x>v.x-w).sort((a,b)=>a.x-b.x).map(i=>i.s).join(' ')})}
+ if(slot==='Main price list'){out.ang200s=out.ang200o;note.ang200s=note.ang200o}
  return{tbl:out,note}}
 function parseCorr(all){const cols=[['CHN',137],['9002',233],['CHN-G90',326],['KOR-G90',494],['UNI',557],['UNI-3568',621],['UNI-E',696]],C={PWW:{},PIW:{},PBW:{}};
  const head=all.filter(i=>/^08-P[BIW]W/.test(i.s));let n=0;

@@ -1954,10 +1954,10 @@ if(/^UJS( BEAM)?$/.test(T))return up(R(h,[[50,400,kor?V.ujsk:chn?V.ujsc:V.ujsc+1
 if(/^UPE(AA)?( BEAM)?$/.test(T))return up(R(h,[[50,79,V.upe50],[80,200,V.upe80],[240,400,V.upe240]]));
 if(/^I BEAM (IPAA|IPEAA)$/.test(T))return up(R(h,[[80,200,chn?V.aa80c:V.aa80o],[220,300,V.aa220]]));
 if(/^I BEAM (IPE|IPEA)$/.test(T))return up(R(h,[[80,200,chn?V.ipe80c:V.ipe80o],[220,450,chn?V.ipe220c:V.ipe220o],[500,600,grp(V.ipe500o,V.ipe500s,V.ipe500c)]]));
-if(/^I BEAM JIS$/.test(T))return up(chn?R(h,[[150,300,V.jis150c],[346,496,V.jis346c],[500,600,V.jis500c]]):(sulb||kor)?R(h,[[150,496,V.jis150s],[500,600,V.jis500s]]):0);
+if(/^I BEAM JIS$/.test(T))return up(chn?R(h,[[150,300,V.jis150c],[346,496,V.jis346c],[500,600,V.jis500c]]):(sulb||kor)?R(h,[[150,345,V.jis150s],[346,496,V.jis346s||V.jis150s],[500,600,V.jis500s]]):0);
 if(/^(W BEAM|UB|UC)$/.test(T))return chn?V.wc:V.w; /* no G50 / S355 / A572 extra on W, UB, UC */
 if(/^ANGL BAR/.test(T)){const t=n[0],a=n[1],b=n[2];if(!(a&&b))return 0;if(a!==b)return up(V.uneq);
-  return up(R(a,[[20,30,chn?V.ang20c:V.ang20],[37,38,chn?V.ang40c:sulb?V.ang40s:V.ang40o],[90,90,chn?V.ang40c:sulb?V.ang40s:V.ang40o],[40,80,chn?V.ang40c:sulb?V.ang40s:V.ang40o],[100,150,(chn||sulb)?V.ang100s:V.ang100o],[200,999,chn?V.ang200c:sulb?V.ang200s:V.ang200o]]))}
+  return up(R(a,[[20,30,chn?V.ang20c:V.ang20],[37,38,chn?V.ang40c:sulb?V.ang40s:V.ang40o],[90,90,chn?V.ang40c:sulb?V.ang40s:V.ang40o],[40,80,chn?V.ang40c:sulb?V.ang40s:V.ang40o],[100,150,chn?V.ang100s:V.ang100o],[200,999,chn?V.ang200c:sulb?V.ang200s:V.ang200o]]))}
 if(/^SQUARE BAR/.test(T))return up(R(h,[[10,25,V.sq10],[30,50,V.sq30],[60,999,V.sq60]]));
 if(/^ROUND BAR/.test(T))return up(R(h,[[5.5,5.5,V.rb55],[7.5,30,V.rb75],[40,999,V.rb40]]));
 if(/^FLAT BAR/.test(T)){const t=n[0],w=n[1];if(sulb&&w>=100&&w<=250)return up(V.flW);
