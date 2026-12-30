@@ -4653,4 +4653,38 @@ for(const[k,v]of[["code",r[1]],["desc",r[2]],["origin",r[3]||""],["grade",r[4]||
 input.closest("label").after(box);box.hidden=false}
 for(const k of["code","desc"]){const i=f(k);i.removeAttribute("list");i.placeholder=k==="code"?"Type item code to search":"Type name or size, e.g. IPE 200";i.addEventListener("input",()=>find(i))}
 d.addEventListener("click",e=>{if(!box.contains(e.target)&&e.target.tagName!=="INPUT")box.hidden=true})})();</script>
+<style id="sapSkin">@media screen{
+body:not(#intro){background:#f5f6f7}
+body::before{display:none!important}
+header{background:#fff!important;color:#1d2d3e!important;border-bottom:1px solid #d9dde1!important;box-shadow:none!important;font-family:"72",Arial,sans-serif}
+header :is(h1,h2,h3,p,small,span,b,#hdrCredit){color:#1d2d3e!important;text-shadow:none!important}
+header #role,header #qtBtn,header #admBtn,header #testBtn,header #langBtn,header #outBtn,header #hstats>button{background:#fff!important;color:#0064d9!important;border:1px solid #0064d9!important;border-radius:8px!important}
+header #hstats>button *{color:#0064d9!important}
+header #qtBtn{background:#0064d9!important;color:#fff!important}
+header #clock{background:#fff!important;border:1px solid #d9dde1!important}
+header #clock *{color:#1d2d3e!important}
+header .h-sub{border-top-color:#d9dde1!important}
+:is(#nav,.card,#qtForm,#qtBar){font-family:"72",Arial,sans-serif}
+.card{background:#fff!important;border:1px solid #d9dde1!important;border-radius:12px!important;box-shadow:none!important}
+.card :is(input,select,textarea),#qtForm :is(input,textarea){background:#fff!important;border:1px solid #556b82!important;border-radius:8px!important}
+.card :is(input,select,textarea):focus,#qtForm :is(input,textarea):focus{outline:2px solid #0064d9!important;outline-offset:1px}
+#qtForm input[readonly]{background:#f5f6f7!important}
+body #nav button,body:has(#role.user) #nav button{background:#fff!important;color:#1d2d3e!important;border:0!important;border-bottom:3px solid transparent!important;border-radius:0!important;box-shadow:none!important}
+body #nav button.on,body:has(#role.user) #nav button.on{background:#fff!important;color:#0064d9!important;border-bottom-color:#0064d9!important;box-shadow:none!important;font-weight:700}
+body #addQ,body:has(#role.user) #addQ{background:#0064d9!important;color:#fff!important;border:1px solid #0064d9!important;border-radius:8px!important}
+body #clear,body:has(#role.user) #clear{background:#fff!important;color:#0064d9!important;border:1px solid #0064d9!important;border-radius:8px!important}
+#qtBar{background:#fff!important;color:#1d2d3e!important;border-bottom:1px solid #d9dde1!important}
+#qtBar :is(b,span,h2,h3){color:#1d2d3e!important}
+#qtBar .auto{color:#256f3a!important}
+body #qtBar button[data-a]{background:#fff!important;color:#0064d9!important;border:1px solid #0064d9!important;border-radius:8px!important;box-shadow:none!important}
+body #qtBar button[data-a].on{background:#ebf8ff!important}
+body #qtBar button[data-a="print"],body #qtBar button[data-a="nw"]{background:#0064d9!important;color:#fff!important}
+body #qtBar button[data-a="cancel"],body #qtBar button[data-a="cxpro"],body #qtBar button[data-a="clr"]{color:#aa0808!important;border-color:#aa0808!important}
+#qtForm{background:#fff!important;border:1px solid #d9dde1!important}
+#qtForm::before{background:#fff!important;color:#1d2d3e!important;border-bottom:1px solid #d9dde1}
+#qtForm details{border-color:#d9dde1!important}
+#qtForm summary{background:#f5f6f7!important;color:#1d2d3e!important}
+#qtForm summary::after{background:#0064d9!important;color:#fff!important}
+#qtForm :is(label,legend){color:#1d2d3e!important}
+}</style>
 </body></html>
