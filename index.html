@@ -2908,7 +2908,7 @@ const opts=()=>{const l=list_(),n=+thk.value;
 function sync(){
   const i=cur,a=$("a").value,b=$("b").value,len=$("len").value,q=$("q").value,j=x=>x.filter(Boolean).join("-");
   const ex={0:"HEA 120 → 120-12000",6:"100-100-6000",7:"100-50-6000",8:"1.00-6000",10:"12000",11:"30-30-6000",12:"70-70-6000",13:"75-50-6000",15:"3000"};
-  sz.placeholder="e.g. "+(ex[i]||"1220-2440");inT.hidden=fam?!list_().some(th):i===0||i===11;
+  sz.placeholder="e.g. "+(ex[i]||"1220-2440");{const off=fam?!list_().some(th):i===0||i===11,x=inT.querySelector("input");inT.hidden=false;x.disabled=off;if(off)x.value="";x.placeholder=off?"Not required · غير مطلوب":"e.g. 6";inT.classList.toggle("thkOff",off)}
   if(document.activeElement!==thk)thk.value=i===10?a:$("t").value;
   if(unm||document.activeElement===sz||(window.SEL&&!window.SEL.sec))return;
   sz.value=i===0?j([nums(q).join("-"),q&&len]):i===10||i===15?len:i===6?j([a,a,len]):i===7||i===13?j([a,b,len]):i===11||i===12?j([a,a,len]):j([a,len]);
@@ -4659,4 +4659,26 @@ html body #preview #pvLive>div:not(.w) bdi{display:block;white-space:nowrap;text
 <script id="sizeFitJs">(()=>{const fit=()=>document.querySelectorAll("#pvLive>div:not(.w) bdi").forEach(b=>{if(!b.clientWidth)return;let n=16;b.style.setProperty("font-size",n+"px","important");while(b.scrollWidth>b.clientWidth&&n>9){n-=.5;b.style.setProperty("font-size",n+"px","important")}});
 let q=false;const later=()=>{if(!q){q=true;requestAnimationFrame(()=>{q=false;fit()})}};
 new MutationObserver(later).observe(document.body,{childList:true,subtree:true,characterData:true});addEventListener("resize",later);later()})();</script>
+<script id="plExcel">(()=>{const rules=document.getElementById("plRules");if(!rules)return;
+const wrap=document.createElement("div");wrap.innerHTML='<label style="font-weight:700">Upload price Excel · رفع ملف الأسعار<input type="file" id="plX" accept=".xlsx"></label><div id="plDiff" style="max-height:260px;overflow:auto;font-size:13px"></div><button type="button" id="plUse" hidden>Use these prices</button>';
+rules.closest("label").before(wrap);const q=s=>wrap.querySelector(s);let next="",date="";
+async function unzip(buf){const d=new DataView(buf),u=new Uint8Array(buf),td=new TextDecoder();let e=u.length-22;while(e>=0&&d.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw Error("This is not an .xlsx file");
+const out={};let p=d.getUint32(e+16,true);for(let i=d.getUint16(e+10,true);i>0;i--){const m=d.getUint16(p+10,true),size=d.getUint32(p+20,true),n=d.getUint16(p+28,true),off=d.getUint32(p+42,true);
+out[td.decode(u.subarray(p+46,p+46+n))]=async()=>{const s=off+30+d.getUint16(off+26,true)+d.getUint16(off+28,true),raw=u.subarray(s,s+size);return new DOMParser().parseFromString(m?await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text():td.decode(raw),"application/xml")};
+p+=46+n+d.getUint16(p+30,true)+d.getUint16(p+32,true)}return out}
+async function read(file){const z=await unzip(await file.arrayBuffer()),tags=(e,t)=>[...e.getElementsByTagName(t)];
+const ss=z["xl/sharedStrings.xml"]?tags(await z["xl/sharedStrings.xml"](),"si").map(x=>tags(x,"t").map(t=>t.textContent).join("")):[];
+const names=Object.keys(z).filter(n=>/^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort((a,b)=>a.match(/\d+/)-b.match(/\d+/));if(names.length!==10)throw Error("The file must have the 10 price list pages");
+const lines=[],bad=[];for(const [k,n] of names.entries())for(const row of tags(await z[n](),"row")){const c=["","","","",""];for(const x of tags(row,"c")){const col=x.getAttribute("r").charCodeAt(0)-65;if(col>4||/^[A-Z]{2}/.test(x.getAttribute("r")))continue;const t=x.getAttribute("t"),v=x.getElementsByTagName("v")[0];c[col]=String(t==="s"?ss[+v.textContent]:t==="inlineStr"?x.textContent:v?v.textContent:"").trim()}
+if(c[0]==="Item"||!c.some(Boolean))continue;const pr=+c[4].replace(/,/g,"");if(!c[0]||!c[1]||!(pr>=500&&pr<=20000)||c.slice(0,4).some(v=>v.includes(",")))bad.push("Page "+(k+1)+", row "+row.getAttribute("r"));else lines.push([...c.slice(0,4),pr].join(","))}
+if(bad.length)throw Error("Please correct: "+bad.join("; "));return lines}
+const map=a=>new Map(a.map(l=>{const c=l.split(",");return[c.slice(0,4).join(" "),+c[4]]}));
+q("#plX").onchange=async e=>{e.stopPropagation();const f=e.target.files[0],box=q("#plDiff");q("#plUse").hidden=true;if(!f)return;
+try{const lines=await read(f),a=map(rules.value.trim().split(/\n+/)),b=map(lines),rows=[];
+b.forEach((v,k)=>{const o=a.get(k);if(o===undefined)rows.push("NEW: "+k+" → "+v);else if(o!==v)rows.push((Math.abs(v-o)/o>.15?"⚠ CHECK: ":"")+k+": "+o+" → "+v)});a.forEach((v,k)=>{if(!b.has(k))rows.push("⚠ REMOVED: "+k+" ("+v+")")});
+box.textContent="";[rows.length+" change(s)",...rows].forEach(t=>{const d=document.createElement("div");d.textContent=t;box.append(d)});
+next=lines.join("\n");date=(f.name.match(/\d{2}-\d{2}-\d{4}/)||[""])[0];q("#plUse").hidden=!rows.length}catch(err){box.textContent=err.message}e.target.value=""};
+q("#plUse").onclick=e=>{e.stopPropagation();rules.value=next;if(date)document.getElementById("plDate").value=date;q("#plUse").hidden=true;q("#plDiff").textContent="Ready. Now press Publish prices to all users."};
+})();</script>
+<style id="thkFixed">html body #fThk.thkOff{background:#e5e7eb!important;border-color:#cbd2da!important;border-inline-start-color:#9aa4b2!important}html body #fThk.thkOff span{color:#6b7280!important}html body #fThk.thkOff input{background:#d9dde3!important;color:#6b7280!important;cursor:not-allowed}</style>
 </body></html>
