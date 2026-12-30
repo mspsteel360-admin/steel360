@@ -152,7 +152,7 @@ VIEW['Stock & PDF']=()=>{const info=h('p',{textContent:'Loading last stock uploa
  return[card('Publish',info,h('p',{textContent:names.length?'Waiting to publish: '+names.join(', '):'Nothing waiting. Upload files below.'}),btn('Publish to all users',()=>names.length&&publishAll())),...view()]};
 let last=null;const mark=()=>{if(!D)return;const n={Approvals:(D.approvals||[]).filter(x=>x[5]==='pending').length,Messages:D.chat.filter(x=>x[2]==='user').length};
  if(tab==='Messages')localStorage.setItem('adSeen',n.Messages);
- document.querySelectorAll('#nav button').forEach(b=>{if(b.textContent==='Approvals')b.classList.toggle('dot',n.Approvals>0&&tab!=='Approvals');if(b.textContent==='Messages')b.classList.toggle('dot',n.Messages>+localStorage.getItem('adSeen'))});
+ document.querySelectorAll('#nav button').forEach(b=>{if((b.dataset.en||b.textContent)==='Approvals')b.classList.toggle('dot',n.Approvals>0&&tab!=='Approvals');if((b.dataset.en||b.textContent)==='Messages')b.classList.toggle('dot',n.Messages>+localStorage.getItem('adSeen'))});
  if(last){if(n.Approvals>last.Approvals)toast('New approval request');if(n.Messages>last.Messages)toast('New message from a salesman')}last=n};
 new MutationObserver(mark).observe(document.getElementById('nav'),{childList:true});
 setInterval(async()=>{if(S&&D&&tab!=='Approvals'&&!document.hidden){const old=JSON.stringify(D);D=await api('adData');if(JSON.stringify(D)!==old&&['Dashboard','Users','Records','Activity'].includes(tab)&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))draw()}mark()},15000);
@@ -226,4 +226,216 @@ header #pg::before,header #pg::after{content:"";width:7px;height:7px;background:
 header #pg:empty{display:none}
 [dir=rtl] header #pg{letter-spacing:0}
 </style>
+<script>
+/* Arabic language for the admin page */
+(()=>{
+const AR=Object.fromEntries(`Admin login|دخول المدير
+Admin code|رمز المدير
+Password|كلمة المرور
+Log in|دخول
+Connecting…|جارٍ الاتصال…
+Up to date|محدّث
+Done|تم
+Dashboard|لوحة التحكم
+Approvals|الموافقات
+Users|المستخدمون
+Stock & PDF|المخزون وملفات PDF
+Records|السجلات
+Messages|الرسائل
+Prices|الأسعار
+Controls|التحكم
+Activity|النشاط
+Settings|الإعدادات
+Refresh|تحديث
+Google Sheet|جدول جوجل
+Calculator|الحاسبة
+Logout|تسجيل الخروج
+Waiting approvals|موافقات منتظرة
+Users waiting or blocked|مستخدمون منتظرون أو محظورون
+Not set|غير محدد
+From sign-up|من التسجيل
+Save|حفظ
+Price approval requests|طلبات الموافقة على الأسعار
+Time|الوقت
+User|المستخدم
+Items|الأصناف
+Status|الحالة
+pending|قيد الانتظار
+approved|تمت الموافقة
+rejected|مرفوض
+active|نشط
+cancelled|ملغي
+Approve|موافقة
+Reject|رفض
+Upload stock Excel (.xlsx)|رفع ملف المخزون (.xlsx)
+Price list PDFs (10)|ملفات قوائم الأسعار (10)
+HR coil, CR coil, CP chequered, GI SABIC and GI other are read from the PDF. All 10 are read; check each one, then publish.|تتم قراءة جميع القوائم العشر من ملفات PDF. راجع كل قائمة ثم انشرها.
+Price list|قائمة الأسعار
+Latest file|آخر ملف
+Upload PDF|رفع PDF
+none|لا يوجد
+Publish|نشر
+Loading last stock upload…|جارٍ تحميل آخر رفع للمخزون…
+No stock published yet|لم يتم نشر المخزون بعد
+Nothing waiting. Upload files below.|لا يوجد شيء للنشر. ارفع الملفات أدناه.
+Publish to all users|نشر لجميع المستخدمين
+Published to all users|تم النشر لجميع المستخدمين
+PDF must be under 8 MB|يجب أن يكون ملف PDF أقل من 8 ميجابايت
+Uploading…|جارٍ الرفع…
+Keep for publishing|احتفظ للنشر
+Cancel|إلغاء
+Compare with the PDF. Change only the number after = if one is wrong. The lower figure of each range is used.|قارن مع ملف PDF. غيّر الرقم بعد = فقط إذا كان خطأ. يُستخدم الرقم الأقل من كل نطاق.
+Line: item, thickness, widths, origin, SAR per ton. The lower figure of each range is used.|السطر: الصنف، السماكة، العرض، المنشأ، ريال للطن. يُستخدم الرقم الأقل من كل نطاق.
+This PDF layout was not recognised. Prices not changed.|لم يتم التعرف على تنسيق ملف PDF. لم تتغير الأسعار.
+This PDF layout has changed. Prices not changed.|تغيّر تنسيق ملف PDF. لم تتغير الأسعار.
+This PDF layout has changed (rows do not match). Prices not changed.|تغيّر تنسيق ملف PDF (الصفوف غير متطابقة). لم تتغير الأسعار.
+Code|الرمز
+Name|الاسم
+Mobile|الجوال
+Email|البريد الإلكتروني
+Store|المستودع
+Last seen|آخر ظهور
+Device|الجهاز
+Actions|الإجراءات
+Approved|معتمد
+Blocked|محظور
+Waiting|منتظر
+Not recorded yet|لم يُسجّل بعد
+Block|حظر
+Remove P.O. access|إلغاء صلاحية أمر الشراء
+Allow P.O. access|السماح بأمر الشراء
+Reset password|إعادة تعيين كلمة المرور
+Edit|تعديل
+Set password|تعيين كلمة المرور
+Delete|حذف
+Search number, client or user code|ابحث بالرقم أو العميل أو رمز المستخدم
+Quotations and returns|عروض الأسعار والمرتجعات
+Quotations, proformas and returns|عروض الأسعار والفواتير المبدئية والمرتجعات
+Number|الرقم
+Client|العميل
+Type|النوع
+Proforma|فاتورة مبدئية
+Updated|آخر تحديث
+Return|مرتجع
+Quotation|عرض سعر
+View|عرض
+👁 View|👁 عرض
+✖ Close|✖ إغلاق
+Item|الصنف
+Qty|الكمية
+Unit price|سعر الوحدة
+Item code|رمز الصنف
+Description|الوصف
+Origin|المنشأ
+Grade|الدرجة
+Amount|المبلغ
+PURCHASE ORDER|أمر شراء
+PROFORMA INVOICE|فاتورة مبدئية
+RETURN RECEIPT|سند إرجاع
+QUOTATION|عرض سعر
+All approved users|جميع المستخدمين المعتمدين
+Message or update|رسالة أو تحديث
+Send an update|إرسال تحديث
+Send|إرسال
+Recent messages|الرسائل الأخيرة
+Recent messages (newest first)|الرسائل الأخيرة (الأحدث أولاً)
+From|من
+Message|الرسالة
+Minimum prices: item, thickness or height, sizes, origin, SAR per ton|الحد الأدنى للأسعار: الصنف، السماكة أو الارتفاع، المقاسات، المنشأ، ريال للطن
+Price list date|تاريخ قائمة الأسعار
+VAT %|ضريبة القيمة المضافة %
+Publish prices to all users|نشر الأسعار لجميع المستخدمين
+Changes made in the calculator editor|التغييرات من محرر الحاسبة
+Sends the stock and settings saved by the calculator’s ?admin editor in this browser.|يرسل المخزون والإعدادات المحفوظة من محرر الحاسبة (?admin) في هذا المتصفح.
+Publish editor changes|نشر تغييرات المحرر
+No saved changes in this browser|لا توجد تغييرات محفوظة في هذا المتصفح
+Send this browser’s calculator settings to all users?|هل تريد إرسال إعدادات الحاسبة في هذا المتصفح لجميع المستخدمين؟
+Latest activity|آخر النشاطات
+Action|الإجراء
+Current password|كلمة المرور الحالية
+New password (8 or more)|كلمة المرور الجديدة (8 أحرف أو أكثر)
+Change my password|تغيير كلمة المرور
+Change|تغيير
+Password changed. Log in again.|تم تغيير كلمة المرور. سجّل الدخول مرة أخرى.
+New admin code|رمز المدير الجديد
+Password (8 or more)|كلمة المرور (8 أحرف أو أكثر)
+Admins|المديرون
+Main|رئيسي
+Remove|إزالة
+Add or reset admin|إضافة مدير أو إعادة تعيينه
+Most active users|المستخدمون الأكثر نشاطاً
+Live activity|النشاط المباشر
+Online|متصل
+New approval request|طلب موافقة جديد
+New message from a salesman|رسالة جديدة من مندوب
+Show or hide (all users)|إظهار أو إخفاء (جميع المستخدمين)
+Undo / Redo buttons|أزرار التراجع / الإعادة
+Price check|فحص السعر
+Search history|سجل البحث
+Saving animation|حركة الحفظ
+Button names (empty = normal name)|أسماء الأزرار (فارغ = الاسم المعتاد)
+Quotation button|زر عرض السعر
+Saved button|زر المحفوظات
+Price check button|زر فحص السعر
+Saved|المحفوظات
+Price rule|قاعدة السعر
+Serious warning when below minimum by (SAR per ton)|تحذير شديد عند النزول عن الحد الأدنى بمقدار (ريال للطن)
+P.O. numbering|ترقيم أوامر الشراء
+One user per line: user code, then the first P.O. number. Example: 1998 1234|مستخدم في كل سطر: رمز المستخدم ثم أول رقم أمر شراء. مثال: 1998 1234
+Sounds|الأصوات
+Sounds on|تشغيل الأصوات
+Item added or cleared|إضافة أو مسح صنف
+Quotation saved|حفظ عرض السعر
+Serious price warning|تحذير سعر شديد
+beep|صفير
+chime|رنين
+alert|تنبيه
+Price approval per user|موافقة الأسعار لكل مستخدم
+Ticked = approval needed below company price. Unticked = no approval and no price warnings. Press Publish after changing.|مُحدد = تلزم الموافقة عند البيع بأقل من سعر الشركة. غير محدد = بدون موافقة وبدون تحذيرات. اضغط نشر بعد التغيير.
+Choose another code|اختر رمزاً آخر
+Only admin 1998 can do this|هذا الإجراء للمدير 1998 فقط
+Please log in again|يرجى تسجيل الدخول مرة أخرى
+Record not found|السجل غير موجود
+Request not found|الطلب غير موجود
+Too many wrong tries. Wait 15 minutes.|محاولات خاطئة كثيرة. انتظر 15 دقيقة.
+Use at least 8 characters|استخدم 8 أحرف على الأقل
+User not found|المستخدم غير موجود
+Wrong code or password|الرمز أو كلمة المرور غير صحيحة
+Check code and password|تحقق من الرمز وكلمة المرور`.split('\n').map(l=>l.split('|')));
+const P=[
+[/^Users: (\d+) · waiting or blocked: (\d+)$/,'المستخدمون: $1 · منتظر أو محظور: $2'],
+[/^Waiting to publish: (.*)$/,'بانتظار النشر: $1'],
+[/^Last published stock: (.*)$/,'آخر مخزون منشور: $1'],
+[/^(\d+) items read\. Press Publish when ready\.$/,'تمت قراءة $1 صنف. اضغط نشر عند الجاهزية.'],
+[/^Check the (.+) minimum prices(.*)$/,'راجع الحد الأدنى لأسعار $1$2'],
+[/^🟢 Working now: (\d+) · Actions today: (\d+)$/,'🟢 يعملون الآن: $1 · إجراءات اليوم: $2'],
+[/^(\d+) actions · (\d+)%$/,'$1 إجراء · $2%'],
+[/^Reading (.*)…$/,'جارٍ قراءة $1…'],
+[/^Items in (.*)$/,'أصناف $1'],
+[/^Login failed: (.*)$/,(m,a)=>'فشل الدخول: '+(AR[a]||a)],
+[/^Cannot reach the server (.*)$/,'تعذر الاتصال بالخادم $1'],
+[/^Check the text: (.*)$/,'راجع النص: $1'],
+[/^Customer: (.*?)   Phone: (.*?)   VAT No: (.*)$/,'العميل: $1   الهاتف: $2   الرقم الضريبي: $3'],
+[/^(Salesman|Buyer): (.*?)   Updated: (.*)$/,(m,a,b,c)=>(a==='Buyer'?'المشتري: ':'المندوب: ')+b+'   آخر تحديث: '+c],
+[/^Subtotal SAR (.*) · VAT (.*) · Total (.*)$/,'المجموع الفرعي $1 ريال · الضريبة $2 · الإجمالي $3'],
+[/^(➤ Sent to|⬅ Received from) (.*)$/,(m,a,b)=>(a[0]==='➤'?'➤ مرسلة إلى ':'⬅ واردة من ')+b],
+[/^Reset password for (.*)\? They set a new one and you approve again\.$/,'إعادة تعيين كلمة مرور $1؟ سيعيّن كلمة جديدة وتوافق عليه من جديد.'],
+[/^Delete user (.*)\?$/,'حذف المستخدم $1؟'],
+[/^Remove (.*)\?$/,'إزالة $1؟'],
+[/^New password for (.*)$/,'كلمة المرور الجديدة لـ $1']];
+let on=localStorage.getItem('admLang')==='ar';
+const tr=s=>{const t=String(s).trim();if(!t)return s;let r=Object.hasOwn(AR,t)?AR[t]:null;if(r===null)for(const[x,y]of P)if(x.test(t)){r=t.replace(x,y);break}return r===null?s:String(s).replace(t,()=>r)};
+const skip='script,style,textarea,#langBtn,#clock';
+const text=n=>{const p=n.parentElement;if(!p||p.closest(skip))return;if(on){const v=tr(n.nodeValue);if(v!==n.nodeValue){n._en=n.nodeValue;if(p.tagName==='BUTTON')p.dataset.en=n._en;n.nodeValue=v}}else if(n._en!==undefined){n.nodeValue=n._en;delete n._en;delete p.dataset.en}};
+const walk=root=>{if(root.nodeType===3)return text(root);if(root.nodeType!==1)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;const all=[];while(n=w.nextNode())all.push(n);all.forEach(text);
+ for(const e of[root,...root.querySelectorAll('[placeholder]')]){if(!e.placeholder)continue;e._ph??=e.placeholder;e.placeholder=on?tr(e._ph):e._ph}};
+const b=document.createElement('button');b.type='button';b.id='langBtn';
+const header=document.querySelector('header');header.insertBefore(b,document.getElementById('pg'));
+const set=()=>{document.documentElement.lang=on?'ar':'en';document.documentElement.dir=on?'rtl':'ltr';b.textContent=on?'🌐 English':'🌐 العربية';walk(document.body)};
+b.onclick=()=>{on=!on;localStorage.setItem('admLang',on?'ar':'en');set()};
+new MutationObserver(list=>{if(on)for(const m of list)m.addedNodes.forEach(walk)}).observe(document.body,{childList:true,subtree:true});
+for(const k of['confirm','prompt']){const f=window[k].bind(window);window[k]=(m,...a)=>f(on?tr(m):m,...a)}
+set();
+})();
+</script>
 </body></html>
