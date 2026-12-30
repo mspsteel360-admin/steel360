@@ -2406,7 +2406,7 @@ const BANK={"name": "", "bank": "", "acc": "", "iban": "", "swift": ""};mwOn(p=>
 const bankRows=()=>{const A=ar();return [[A?"اسم المستفيد":"Account name",BANK.name],[A?"البنك":"Bank",BANK.bank],[A?"رقم الحساب":"Account number",BANK.acc],["IBAN",BANK.iban],["SWIFT",BANK.swift]]};
 let asQ=false;
 const isPro=(x=Q)=>!!x.pro&&!(x===Q&&asQ);
-const shortNo=(x=Q)=>String(x.no||""); const ref=(x=Q)=>x.no?(x.po===true?"P.O-":x.po?"PO-":isPro(x)?"PI-":"")+shortNo(x):"";
+const shortNo=(x=Q)=>String(x.no||""); const ref=(x=Q)=>x.no?(x.po===true?"P.O-":isPro(x)?"PI-":"")+shortNo(x):"";
 const label=it=>[desc(it),window.arItem(desc(it))].filter(Boolean).join(" / ");
 const sums=()=>{const sub=r2(Q.items.reduce((s,i)=>s+i.unit*i.qty,0)),v=r2(sub*rate()/100);return {sub,v,tot:r2(sub+v)}};
 const open_=document.createElement("button");open_.type="button";open_.id="qtBtn";$("langBtn").before(open_);
@@ -2494,7 +2494,7 @@ async function xls(){const c=co(),pics=[],logo=document.querySelector("#qtSheet 
     add([[0,10,c.en+"  |  "+c.ar,25]],22);
     return {name:pro?"Proforma":"Quotation",rows,merges,pics:im,no}};
   const sheets=Q.pro?[build(false),build(true)]:[build(false)];
-  window.saveXlsx(sheets,(sheets[0].no||"Quotation")+(Q.pro?" + Proforma":"")+".xlsx");}
+  window.saveXlsx(sheets,(window.mwDocName()||"Quotation")+".xlsx");}
 /* items typed by hand, without the calculator */
 let manPro=false;
 const md=document.createElement("div");md.id="manDlg";md.hidden=true;
@@ -2580,7 +2580,8 @@ const hs=document.createElement("div");hs.id="hstats";$("langBtn").after(hs);
 function stats(){if(!window.SM){hs.textContent="";return}const A=ar(),live=Q.status?[]:Q.items,chip=(l,v)=>'<button type="button"><span>'+l+"</span><b><bdi>"+v+"</bdi></b></button>";
   hs.innerHTML=chip(A?"العرض الحالي":"Current quotation",E(Q.no&&!Q.status?ref():A?"جديد":"New"))+chip(A?"الأصناف":"Items",live.length)+chip(A?"الإجمالي ر.س":"Total SAR",m(live.length?sums().tot:0))}
 hs.onclick=e=>{if(e.target.closest("button"))open2()};
-addEventListener("beforeprint",()=>{if(!q.hidden&&Q.no){const t=document.title;document.title=ref();addEventListener("afterprint",()=>document.title=t,{once:true})}});
+window.mwDocName=()=>Q.no?(Q.po===true?"Purchase-Order-":isPro()?"Proforma-":"Quotation-")+Q.no:"";
+addEventListener("beforeprint",()=>{if(!q.hidden&&Q.no){const t=document.title;document.title=window.mwDocName();addEventListener("afterprint",()=>document.title=t,{once:true})}});
 function checks(){const A=ar(),c=co(),n=Q.items;return [
   [Q.name.trim(),A?"اسم العميل":"Customer name"],[Q.phone.trim(),A?"جوال العميل":"Customer phone"],
   [/^\d{15}$/.test(Q.cvat.trim()),A?"الرقم الضريبي للعميل (15 رقماً) إن وجد":"Customer VAT number (15 digits), if registered"],
@@ -3599,7 +3600,7 @@ box.addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(!b)retu
   else if(a==="stamp"){R.nostamp=!R.nostamp;save();draw()}
  else if(a==="row"){R.items.push({});draw()}
  else if(a==="hide"){R.items[b.dataset.n].hide=true;save();draw()}else if(a==="unhide"){R.items.forEach(i=>delete i.hide);save();draw()}
- else if(a==="xls"){const c=G("rrSheet").cloneNode(true);c.querySelectorAll("input").forEach(x=>x.replaceWith(x.value));c.querySelectorAll("textarea").forEach(x=>{const d=document.createElement("div");d.innerHTML=E(x.value).replace(/\n/g,"<br>");x.replaceWith(d)});c.querySelectorAll(".np,svg,img").forEach(x=>x.remove());const l=document.createElement("a");l.href=URL.createObjectURL(new Blob(['\ufeff<meta charset="utf-8">'+c.innerHTML.replace(/<table/g,'<table border="1"')],{type:"application/vnd.ms-excel"}));l.download=R.no+".xls";l.click()}
+ else if(a==="xls"){const c=G("rrSheet").cloneNode(true);c.querySelectorAll("input").forEach(x=>x.replaceWith(x.value));c.querySelectorAll("textarea").forEach(x=>{const d=document.createElement("div");d.innerHTML=E(x.value).replace(/\n/g,"<br>");x.replaceWith(d)});c.querySelectorAll(".np,svg,img").forEach(x=>x.remove());const l=document.createElement("a");l.href=URL.createObjectURL(new Blob(['\ufeff<meta charset="utf-8">'+c.innerHTML.replace(/<table/g,'<table border="1"')],{type:"application/vnd.ms-excel"}));l.download="Return-Receipt-"+R.no+".xls";l.click()}
  else if(a==="list"){save();const sum=x=>money(x.items.filter(i=>!i.hide).reduce((t,i)=>t+line(i).price,0));
   G("rrList").innerHTML='<div class="rrL"><h3>Saved return receipts · سندات الإرجاع المحفوظة ('+all().length+')</h3><input type="search" id="rrFind" placeholder="Find by receipt number or client name · ابحث" aria-label="Find receipt">'+(all().map(x=>'<div class="row"><div><b><bdi>'+E(x.no)+'</bdi></b> · '+E(x.client||"—")+(x.branch?' · <bdi>'+E(x.branch)+'</bdi>':'')+'<br><bdi>'+E(x.date)+'</bdi> · '+x.items.filter(i=>!i.hide&&(i.code||i.desc||i.qty)).length+' items · <bdi>'+sum(x)+'</bdi> · '+E(payT(x)||"—")+'</div><span><button type="button" data-r="load" data-id="'+x.id+'">Open · فتح</button> <button type="button" class="del" data-r="del" data-id="'+x.id+'">Delete</button></span></div>').join("")||"<p>No saved receipts yet.</p>")+'</div>';
   G("rrFind").oninput=e=>{e.stopPropagation();const v=e.target.value.toLowerCase();G("rrList").querySelectorAll(".row").forEach(r=>r.style.display=r.textContent.toLowerCase().includes(v)?"":"none")}}
@@ -4333,7 +4334,7 @@ const $q=x=>document.querySelector(x),isAr=()=>document.documentElement.dir==='r
 function printPO(){const t=$q('#pcT');if(!t)return;const c=t.cloneNode(true);c.querySelectorAll('button,[data-del]').forEach(x=>x.remove());
 const e=v=>String(v||'').replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m])),A=isAr(),v=i=>e(document.getElementById(i)?.value);
 const f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0';
-f.srcdoc='<html dir="'+(A?'rtl':'ltr')+'"><meta charset="utf-8"><style>@page{size:A4 landscape;margin:12mm}body{font:12px Segoe UI,Tahoma;color:#0c2340}table{width:100%;border-collapse:collapse}td,th{border:1px solid #9fb2c6;padding:6px;text-align:start}</style><h2>Mitwalli Steel Products Factory Co.</h2><h3>'+(A?'فحص السعر':'Price check')+'</h3><p>'+(A?'العميل: ':'Customer: ')+v('pcCust')+' &nbsp; '+(A?'رقم طلب الشراء: ':'P.O. number: ')+v('pcNo')+'</p>'+c.outerHTML+'<h3>'+e($q('#pcTot')?.textContent)+'</h3></html>';
+f.srcdoc='<html dir="'+(A?'rtl':'ltr')+'"><meta charset="utf-8"><title>Price-check-'+new Date().toISOString().slice(0,10)+'</title><style>@page{size:A4 landscape;margin:12mm}body{font:12px Segoe UI,Tahoma;color:#0c2340}table{width:100%;border-collapse:collapse}td,th{border:1px solid #9fb2c6;padding:6px;text-align:start}</style><h2>Mitwalli Steel Products Factory Co.</h2><h3>'+(A?'فحص السعر':'Price check')+'</h3><p>'+(A?'العميل: ':'Customer: ')+v('pcCust')+' &nbsp; '+(A?'رقم طلب الشراء: ':'P.O. number: ')+v('pcNo')+'</p>'+c.outerHTML+'<h3>'+e($q('#pcTot')?.textContent)+'</h3></html>';
 f.onload=()=>{f.contentWindow.onafterprint=()=>f.remove();f.contentWindow.focus();f.contentWindow.print()};document.body.append(f)}
 const bar=document.createElement('div');bar.id='mwActs';let was='';
 T.push(()=>{const lang=$q('.mwTop #langBtn')||$q('#langBtn');if(!lang)return;if(!bar.isConnected)lang.before(bar);
@@ -4360,9 +4361,15 @@ d.body.className=document.body.className;const rr=el.id==="rrSheet",q=d.createEl
 async function pdf(el,name,print){const A=ar(),close=[A?"إغلاق":"Close",()=>{}];box(A?"جارٍ تجهيز ملف PDF…":"Preparing the PDF…",[]);
 try{await lib("https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js");await lib("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");await document.fonts.ready;
 let cv,fr;try{if(el.id==="qtSheet"||el.id==="rrSheet"){const d=desk(el);fr=d.fr;el=d.el;await el.ownerDocument.fonts.ready;await Promise.all([...el.querySelectorAll("img")].map(i=>i.decode().catch(()=>{})))}
-const w=Math.max(el.scrollWidth,800),top=el.getBoundingClientRect().top,cuts=[...el.querySelectorAll("tr,.boxes,.after,.tots,.banks,.qsign")].map(n=>(n.getBoundingClientRect().bottom-top)*2);cv=await htmlToImage.toCanvas(el,{backgroundColor:"#fff",pixelRatio:2,width:w,height:el.scrollHeight,style:{width:w+"px",margin:"0",maxWidth:"none",maxHeight:"none",overflow:"visible",transform:"none",boxShadow:"none"},filter:n=>n.tagName!=="BUTTON"&&!n.classList?.contains("hltip")&&!n.classList?.contains("np")});cv.cuts=cuts}finally{fr?.remove()}
+const w=Math.max(el.scrollWidth,800),base=el.getBoundingClientRect(),R=n=>{const r=n.getBoundingClientRect();return[(r.top-base.top)*2,(r.bottom-base.top)*2,(r.left-base.left)*2,r.width*2]},keepB=[...el.querySelectorAll("tr,.tots,.banks,.qsign,.after,.boxes,p,li")].map(R),marks=keepB.map(r=>r[1]).filter(v=>!keepB.some(k=>v>k[0]+6&&v<k[1]-6)),hd=el.querySelector(".it thead"),tb=el.querySelector(".it"),head=hd&&R(hd),table=tb&&R(tb);cv=await htmlToImage.toCanvas(el,{backgroundColor:"#fff",pixelRatio:2,width:w,height:el.scrollHeight,style:{width:w+"px",margin:"0",maxWidth:"none",maxHeight:"none",overflow:"visible",transform:"none",boxShadow:"none"},filter:n=>n.tagName!=="BUTTON"&&!n.classList?.contains("hltip")&&!n.classList?.contains("np")});cv.cuts=marks;cv.head=head;cv.table=table}finally{fr?.remove()}
 const doc=new jspdf.jsPDF({unit:"mm",format:"a4",orientation:cv.width>cv.height*1.2?"l":"p"}),PW=doc.internal.pageSize.getWidth()-12,PH=doc.internal.pageSize.getHeight()-12,full=Math.floor(cv.width*PH/PW),step=cv.height<=full*1.15?cv.height:full,pages=[];
-for(let y=0,h;y<cv.height-4;y+=h){h=Math.min(step,cv.height-y);if(y+h<cv.height){const c=Math.max(0,...cv.cuts.filter(v=>v>y+step/2&&v<=y+step));if(c)h=Math.ceil(c-y)}const p=document.createElement("canvas");p.width=cv.width;p.height=h;p.getContext("2d").drawImage(cv,0,y,cv.width,h,0,0,cv.width,h);if(y)doc.addPage();const img=p.toDataURL("image/jpeg",.92),k=Math.min(PW/cv.width,PH/h);pages.push(img);doc.addImage(img,"JPEG",6+(PW-cv.width*k)/2,6,cv.width*k,h*k)}
+const H=cv.height,cx=cv.getContext("2d");if(cv.head){const dark=v=>{const d=cx.getImageData(0,v,cv.width,1).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]+d[i+1]+d[i+2]<300)n++;return n>cv.width*.5};for(let v=Math.max(0,Math.floor(cv.head[0])-200);v<Math.min(H,cv.head[0]+200);v++){if(!dark(v))continue;let e=v;while(e<H-1&&dark(e+1))e++;if(e-v>40){const dy=v-cv.head[0];cv.cuts=cv.cuts.map(c=>c+dy);cv.table=[cv.table[0]+dy,cv.table[1]+dy];cv.head=[v,e+1];break}v=e}}const quiet=v=>{const d=cx.getImageData(0,v,cv.width,1).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]+d[i+1]+d[i+2]<420)n++;return n<cv.width*.025},snap=c=>{for(let k=0;k<=40;k++)for(const v of[c+k,c-k])if(v>0&&v<H&&quiet(v))return v;return c},TOP=64,parts=[];
+for(let y=0;y<H-4;){const th=y&&cv.head&&cv.table&&y>cv.head[1]&&y<cv.table[1]-8?Math.ceil(cv.head[1]-cv.head[0]):0,room=step-(y?TOP+th:0);let h=H-y;
+if(h>room){const ok=cv.cuts.filter(v=>v>y+room*.3&&v<=y+room),early=ok.filter(v=>v<=H-full*.36);let c=Math.max(0,...ok);if(c&&H-c<full*.32&&early.length)c=Math.max(...early);h=c?snap(Math.ceil(c))-y:room;if(h<=0)h=room}
+parts.push({y,h,th});y+=h}
+parts.forEach(({y,h,th},n)=>{const top=n?TOP+th:0,p=document.createElement("canvas");p.width=cv.width;p.height=h+top;const g=p.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,p.width,p.height);
+if(n){g.fillStyle="#0c2340";g.fillRect(0,TOP-14,p.width,3);g.font="700 24px Segoe UI,Tahoma,Arial";g.textBaseline="middle";g.textAlign="left";g.fillText("Mitwalli Steel Products Factory Co.  |  "+name,8,24);g.textAlign="right";g.fillText("Page "+(n+1)+" of "+parts.length,p.width-8,24);if(th)g.drawImage(cv,0,cv.head[0],cv.width,th,0,TOP,cv.width,th)}
+g.drawImage(cv,0,y,cv.width,h,0,top,cv.width,h);if(n)doc.addPage();const img=p.toDataURL("image/jpeg",.92),k=Math.min(PW/p.width,PH/p.height);pages.push(img);doc.addImage(img,"JPEG",6+(PW-p.width*k)/2,6,p.width*k,p.height*k)});
 if(print){G("pdfDlg")?.remove();printPages(pages,cv.width>cv.height*1.2,name);return}
 const file=new File([doc.output("blob")],name+".pdf",{type:"application/pdf"});
 const save=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;a.click()};
@@ -4373,7 +4380,7 @@ const stamp=()=>new Date().toISOString().slice(0,16).replace(/[-:T]/g,"");
 function printPages(pages,wide,name){G("mwPrint")?.remove();const f=document.createElement("iframe");f.id="mwPrint";f.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0";const title=document.title;
 f.srcdoc="<!DOCTYPE html><title>"+String(name).replace(/[<>&]/g,"")+"</title><style>@page{size:A4 "+(wide?"landscape":"portrait")+";margin:6mm}body{margin:0}img{display:block;margin:0 auto;max-width:100%;max-height:"+(wide?196:283)+"mm;break-after:page}img:last-child{break-after:auto}</style>"+pages.map(u=>'<img src="'+u+'">').join("");
 f.onload=()=>{const w=f.contentWindow;document.title=name;w.onafterprint=()=>{document.title=title;dispatchEvent(new Event("afterprint"))};w.focus();w.print()};document.body.append(f)}
-const refOf=(el,rr)=>(el.textContent.match(/(PI-|PO-|RR-)?\d{3,5}-[A-Z]{0,2}\d{3,}/)||[])[0]||(document.body.classList.contains("mw-po")&&el.querySelector(".nh-m bdi")?.textContent)||(el.textContent.match(/المرجع\s*((?:PI-|PO-)?\d{6,})/)||[])[1]||(rr?"Return-receipt-":"Quotation-")+stamp();
+const refOf=(el,rr)=>(!rr&&el.id==="qtSheet"&&window.mwDocName?.())||(rr&&(t=>t&&"Return-Receipt-"+t)((el.textContent.match(/RR-\d{3,5}-\d{3,}/)||[])[0]))||(el.textContent.match(/(PI-|PO-|RR-)?\d{3,5}-[A-Z]{0,2}\d{3,}/)||[])[0]||(document.body.classList.contains("mw-po")&&el.querySelector(".nh-m bdi")?.textContent)||(el.textContent.match(/المرجع\s*((?:PI-|PO-)?\d{6,})/)||[])[1]||(rr?"Return-receipt-":"Quotation-")+stamp();
 window.printSheet=which=>{const rr=which==="rr",el=G(rr?"rrSheet":"qtSheet");el?pdf(el,refOf(el,rr),true):window.print()};
 function priceCheck(){const t=G("pcT");if(!t)return;const w=document.createElement("div");w.style.cssText="position:fixed;left:-20000px;top:0";const d=document.createElement("div");d.dir=ar()?"rtl":"ltr";d.style.cssText="width:1000px;padding:20px;background:#fff;color:#0c2340;font:13px Segoe UI,Tahoma";
 const h=document.createElement("h2");h.textContent="Mitwalli Steel Products Factory Co. · "+(ar()?"فحص السعر":"Price check");const p=document.createElement("p");p.textContent=[G("pcCust")?.value,G("pcNo")?.value].filter(Boolean).join(" · ");
@@ -4554,7 +4561,7 @@ html body header.mwTop #av{width:32px!important;height:32px!important;min-height
 html body header.mwTop #hstats>*{padding:2px 7px!important;min-width:0!important}
 html body #wc{display:none!important}
 html body #mwHead#mwHead{background:transparent!important;border:0!important;box-shadow:none!important;pointer-events:none!important}
-html body.mw-page #mwHead#mwHead,html body.qt-on #mwHead#mwHead{z-index:2147483101!important}
+html body.mw-page #mwHead#mwHead{z-index:2147483101!important}
 html body.mw-tabbed.mw-page.mw-page #pc,html body.mw-tabbed.mw-page.mw-page #rr{top:calc(44px + var(--hh,56px))!important}
 html body.mw-tabbed #qt#qt{top:44px!important}
 html body #qt #qtBar{top:0;display:flex!important;flex-wrap:wrap!important;justify-content:space-between!important;align-items:center!important;gap:4px!important;padding:5px 14px!important;min-height:50px;box-sizing:border-box}
@@ -4629,4 +4636,22 @@ const wait=[150,150,260,420,150,260][[...b.parentNode.children].indexOf(b)]||200
 cur.ready.catch(()=>{});cur.finished.catch(()=>{})},true);
 })();</script>
 <style id="savedBelow">html body #qt #qtBar .qtSide.r [data-a="lang"]{order:1}html body #qt #qtBar .qtSide.r .auto{order:2;flex-basis:100%;text-align:end}</style>
+<style id="fixDocs">#qtSheet .it td:first-child,#qt #qtSheet .it td:first-child{white-space:nowrap!important}
+#manSug{grid-column:1/-1;max-height:210px;overflow:auto;border:1px solid #1597d4;border-radius:8px;background:#fff}
+#manSug[hidden]{display:none}
+#manDlg #manSug button{display:block;width:100%;margin:0;padding:8px 10px;text-align:start;background:#fff;color:#0c2340;border:0;border-bottom:1px solid #e3e9f1;border-radius:0;font-size:13px}
+#manDlg #manSug button:hover,#manDlg #manSug button:focus{background:#e7f2fb}
+#manSug p{padding:8px 10px}</style>
+<script id="manSearch">(()=>{const d=document.getElementById("manDlg");if(!d)return;const f=k=>d.querySelector('[data-m="'+k+'"]'),box=document.createElement("div");box.id="manSug";box.hidden=true;
+const norm=t=>String(t||"").toLowerCase().replace(/(\d)\s*[x×*]\s*(?=\d)/g,"$1-");let raw="",rows=[],busy=false;
+const load=()=>{const t=document.getElementById("stock").textContent;if(t!==raw){raw=t;rows=JSON.parse(t).map(r=>({r,h:norm(r[1]+" "+r[2])}))}};
+function find(input){if(busy)return;const q=norm(input.value).split(/[\s\-]+/).filter(Boolean);box.replaceChildren();if(input.value.trim().length<2){box.hidden=true;return}
+load();const res=q.map(w=>new RegExp((/^\d/.test(w)?"(^|[^\\d.])":"")+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"))),hit=[];
+const low=[];for(const x of rows){if(!res.every(e=>e.test(x.h)))continue;(res.every(e=>e.test(norm(x.r[2])))?hit:low).push(x.r)}hit.push(...low);hit.length=Math.min(hit.length,40);
+if(!hit.length){const p=document.createElement("p");p.textContent=rows.length?"No item found · لا يوجد صنف":"Stock list is not loaded yet. Connect to the internet and log in again.";box.append(p)}
+for(const r of hit){const b=document.createElement("button");b.type="button";b.textContent=r[1]+" · "+r[2]+(r[3]?" · "+r[3]:"")+(r[4]?" · "+r[4]:"");b.onclick=e=>{e.stopPropagation();busy=true;const n=String(r[6]).split("-").pop();
+for(const[k,v]of[["code",r[1]],["desc",r[2]],["origin",r[3]||""],["grade",r[4]||""],["len",+n>=1000?n:""]]){f(k).value=v;f(k).dispatchEvent(new Event("input",{bubbles:true}))}busy=false;box.hidden=true;f("qty").focus();f("qty").select()};box.append(b)}
+input.closest("label").after(box);box.hidden=false}
+for(const k of["code","desc"]){const i=f(k);i.removeAttribute("list");i.placeholder=k==="code"?"Type item code to search":"Type name or size, e.g. IPE 200";i.addEventListener("input",()=>find(i))}
+d.addEventListener("click",e=>{if(!box.contains(e.target)&&e.target.tagName!=="INPUT")box.hidden=true})})();</script>
 </body></html>
