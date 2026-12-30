@@ -4653,4 +4653,10 @@ for(const[k,v]of[["code",r[1]],["desc",r[2]],["origin",r[3]||""],["grade",r[4]||
 input.closest("label").after(box);box.hidden=false}
 for(const k of["code","desc"]){const i=f(k);i.removeAttribute("list");i.placeholder=k==="code"?"Type item code to search":"Type name or size, e.g. IPE 200";i.addEventListener("input",()=>find(i))}
 d.addEventListener("click",e=>{if(!box.contains(e.target)&&e.target.tagName!=="INPUT")box.hidden=true})})();</script>
+<style id="sizeFit">html body #preview #pvLive>div:not(.w){display:block!important;padding-inline:8px!important}
+html body #preview #pvLive>div:not(.w) span{display:block}
+html body #preview #pvLive>div:not(.w) bdi{display:block;white-space:nowrap;text-align:center}</style>
+<script id="sizeFitJs">(()=>{const fit=()=>document.querySelectorAll("#pvLive>div:not(.w) bdi").forEach(b=>{if(!b.clientWidth)return;let n=16;b.style.setProperty("font-size",n+"px","important");while(b.scrollWidth>b.clientWidth&&n>9){n-=.5;b.style.setProperty("font-size",n+"px","important")}});
+let q=false;const later=()=>{if(!q){q=true;requestAnimationFrame(()=>{q=false;fit()})}};
+new MutationObserver(later).observe(document.body,{childList:true,subtree:true,characterData:true});addEventListener("resize",later);later()})();</script>
 </body></html>
