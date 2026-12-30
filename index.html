@@ -4718,12 +4718,11 @@ body #qtBar button[data-a="print"],body #qtBar button[data-a="nw"]{background:#0
 <script id="sapShell">(()=>{
 const h=document.querySelector("body header"),m=document.querySelector("main");if(!h||!m)return;
 const tabs=document.createElement("nav"),foot=document.createElement("div");tabs.id="sapTabs";foot.id="sapFoot";
-m.before(tabs);document.body.append(foot);
-const skip="#role,#langBtn,#outBtn,#admBtn,#testBtn,#hstats button";
+h.after(tabs);document.body.append(foot);
 let last="",wait=false;
 function sync(){wait=false;
 const c=document.getElementById("clear"),ar=document.documentElement.dir==="rtl"||document.body.dir==="rtl";
-const top=[...h.querySelectorAll("button")].filter(b=>!b.matches(skip));
+const top=["qtBtn","hd_quote","hd_pro","hd_rr","svBtn","svPoBtn"].map(i=>document.getElementById(i)).filter(Boolean);
 const act=c?[...c.parentElement.children].filter(b=>b.tagName==="BUTTON"):[];
 const on=b=>!b.hidden&&b.style.display!=="none";
 const sig=ar+[...top,...act].map(b=>b.id+b.textContent+on(b)).join("|");
@@ -4737,4 +4736,41 @@ const later=()=>{if(!wait){wait=true;requestAnimationFrame(sync)}};
 for(const el of [h,m,document.documentElement])new MutationObserver(later).observe(el,{subtree:el!==document.documentElement,childList:true,characterData:true,attributes:true,attributeFilter:["hidden","style","dir"]});
 sync();
 })();</script>
+<style id="sapFull">@media screen{
+html body #bd:not(#z1):not(#z2):not(#z3),html body #bdPanel:not(#z1):not(#z2):not(#z3),.app-footer,.header-crane,#pv3dBtn,#pipeSug~select,#stkBox>select,.fields small,#stkBox small:not(#szMsg),#info{display:none!important}
+html,body{background:#f5f6f7!important}
+body{padding-top:0!important;margin:0!important}
+body>header{margin:0!important;min-height:52px}
+header img{height:36px!important;width:36px!important;object-fit:contain;background:#fff;border-radius:6px}
+header #svBtn,header #svPoBtn,header #qtBtn,header #hd_quote,header #hd_pro,header #hd_rr,header #pcBtn{display:none!important}
+body>#sapTabs{display:flex!important;position:static!important;order:0;margin:0!important;min-height:46px}
+body>#sapTabs button{display:block!important;background:none!important;color:#1d2d3e!important;width:auto!important;margin:0!important}
+body>#sapTabs button.on{color:#0064d9!important}
+body>main{display:grid!important;grid-template-columns:280px minmax(0,1fr) 320px!important;gap:16px!important;padding:16px 24px!important;max-width:none!important;align-items:start}
+main>nav#nav{grid-column:1/-1}
+main>.card{padding:18px!important;margin:0!important;min-width:0}
+main #stkBox{display:block!important}
+main :is(.fields){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px 16px!important;margin-top:12px}
+main .fields>.wide:first-child,main #ogBox{grid-column:1/-1}
+main #ogBox{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+main :is(.fields,#stkBox,#ogBox) label{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;margin:0!important;font-size:13px!important;font-weight:400!important;color:#556b82!important}
+main :is(.fields,#stkBox) label span{font-size:13px!important;font-weight:400!important;color:#556b82!important}
+main :is(.fields,#stkBox) :is(input,select){width:100%!important;box-sizing:border-box;height:38px!important;min-height:0!important;margin-top:4px!important;padding:6px 12px!important;font-size:14px!important;font-weight:400!important}
+.res .tile .val{font-size:24px!important}
+.res #amt{font-size:30px!important}
+#pvPane #preview{min-height:0!important}
+}
+@media screen and (max-width:900px){body>main{grid-template-columns:minmax(0,1fr)!important;padding:10px!important}main>#pvPane{order:3}}
+
+@media screen{
+html body>header:not(#z1):not(#z2):not(#z3){order:-2!important}
+html body>#sapTabs:not(#z1):not(#z2):not(#z3){order:-1!important}
+html body>main:not(#z1):not(#z2):not(#z3){order:0}
+html body main>section.card:not(#z1):not(#z2):not(#z3){display:block!important}
+html body main :is(.fields,#stkBox,#ogBox) label:not(#z1):not(#z2):not(#z3){border:0!important;background:none!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
+html body main :is(.fields,#stkBox) label::before:not(#z1):not(#z2):not(#z3){display:none!important}
+html body main .res:not(#z1):not(#z2):not(#z3) :is(dt,dd){color:#1d2d3e!important}
+}
+</style>
+<style id="sapHdr">@media screen{html body>header:not(#z1):not(#z2):not(#z3){position:static!important;top:auto!important;transform:none!important}}</style>
 </body></html>
