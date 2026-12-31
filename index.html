@@ -2813,7 +2813,8 @@ new MutationObserver(names).observe(document.documentElement,{attributes:true,at
 })();</script>
 <style>#stkBox{margin-bottom:12px}#stkBox label{display:block}#stkBox input{width:100%;box-sizing:border-box}#stkInfo:not(:empty){margin:8px 0;padding:8px 10px;border:1px solid currentColor;border-radius:8px;font-size:13px;overflow-wrap:anywhere}
 #qtSheet .it th:nth-child(n){width:auto}#qtSheet .it th:nth-child(2){width:12%}#qtSheet .it th:nth-child(3),#qtSheet .it .d{width:22%}#qtSheet .it td:nth-child(3){min-width:0}</style>
-<script type="application/json" id="stock" data-date="" data-file="">[]</script><script>(()=>{try{const u=JSON.parse(localStorage.getItem("stockData")),e=document.getElementById("stock");if(u&&u.date>(e.dataset.date||"")){e.textContent=u.json;e.dataset.date=u.date;e.dataset.file=u.file}}catch(x){}})()</script>
+<script type="application/json" id="stock" data-date="" data-file="">[]</script><script>(()=>{try{const u=JSON.parse(localStorage.getItem("stockData")),e=document.getElementById("stock");if(u&&u.date>(e.dataset.date||"")){e.textContent=u.json;e.dataset.date=u.date;e.dataset.file=u.file}}catch(x){}})()</script><script>/* "Cust" items are hidden from the whole app */
+try{const e=document.getElementById("stock");e.textContent=JSON.stringify(JSON.parse(e.textContent).filter(r=>!/\bcust\b/i.test(r[2]||"")))}catch(x){}</script>
 <script>(function(){
 const rows=JSON.parse($("stock").textContent),byNo=new Map(),byId=new Map(),inp=$("itemNo");
 [["99-68763","Cutting · قص"],["99-68768","Delivery · توصيل"]].forEach(([c,n])=>{if(!rows.some(r=>r[1]===c))rows.push([0,c,n,"","","","",0,"Pcs."])});
