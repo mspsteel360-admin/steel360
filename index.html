@@ -3862,7 +3862,7 @@ const io=async(mode,fn)=>{const d=await db();return new Promise(ok=>{const q=fn(
 SLOTS.forEach(async(n,i)=>{const f=await io("readonly",s=>s.get(i));if(f)G("pdfN"+i).textContent="✔ "+f.name});
 box.onchange=async e=>{const i=e.target.dataset.s,f=e.target.files&&e.target.files[0];if(i===undefined||!f)return;await io("readwrite",s=>s.put(f,+i));G("pdfN"+i).textContent="✔ "+f.name;const m=/\d{2}-\d{2}-\d{4}/.exec(f.name);if(m)G("plDate").value=m[0]};
 box.onclick=async e=>{const i=e.target.dataset.v;if(i===undefined)return;const f=await io("readonly",s=>s.get(+i));if(f)open(URL.createObjectURL(f))};
-G("plPub").onclick=()=>{CFG.price={date:G("plDate").value.trim(),rules:G("plRules").value.trim(),stamp:Date.now()};CFG.ts=Date.now();try{localStorage.setItem("steelCfg",JSON.stringify(CFG))}catch(e){G("plMsg").textContent="Could not save";return}calc();G("plMsg").textContent="Saved. Enter the admin key when asked to send it to all users."}})();
+G("plPub").onclick=()=>{CFG.price={date:G("plDate").value.trim(),rules:G("plRules").value.trim(),stamp:Date.now()};CFG.ts=Date.now();try{localStorage.setItem("steelCfg",JSON.stringify(CFG))}catch(e){G("plMsg").textContent="Could not save";return}calc();G("plMsg").textContent="Saved. Enter the admin 1998 password when asked to send it to all users."}})();
 (()=>{const show=()=>{const p=PL.P(),k=p.date+"|"+(p.stamp||0);try{if(localStorage.getItem("plSeen")===k)return}catch(e){}
   const b=document.createElement("button");b.type="button";b.style.cssText="position:fixed;bottom:70px;left:12px;right:12px;z-index:99999;padding:12px;border:0;border-radius:10px;background:#b45309;color:#fff;font-weight:700";
   b.textContent="Minimum prices updated as per price list dated "+p.date+" · تم تحديث الحد الأدنى للأسعار — OK";
@@ -4016,7 +4016,7 @@ const o=localStorage.getItem('gsOwner');if(o&&o!==c){const K=[...TYPES,'qtDraft'
 if(ADM){const pb=document.createElement('button');pb.type='button';pb.textContent='📢 Publish to all users · نشر للجميع';
  pb.style.cssText='position:fixed;bottom:12px;right:12px;z-index:99998;padding:12px 16px;border:0;border-radius:24px;background:#0c2340;color:#fff;font-weight:700';
  pb.onclick=async()=>{const v=localStorage.getItem('steelCfg');if(!v)return alert('Nothing to publish yet. Save a price or setting first.');
-  const key=prompt('Admin key');if(!key)return;try{await api({a:'cfg',key,cfg:v});alert('Published to all users')}catch(e){alert(e.message)}};
+  const key=prompt('Password for admin 1998');if(!key)return;try{await api({a:'cfg',code:'1998',token:(await api({a:'adLogin',code:'1998',pw:key,pcId:localStorage.getItem('pcId')||''})).token,cfg:v});alert('Published to all users')}catch(e){alert(e.message)}};
  pb.hidden=true;document.body.append(pb);const sb=document.createElement('button');sb.type='button';sb.textContent='📂 Stock & price lists · المخزون والأسعار';sb.style.cssText=pb.style.cssText.replace('bottom: 12px','bottom: 64px');sb.hidden=true;document.body.append(sb);
  sb.onclick=()=>{const x=$('adm');x.hidden=false;x.scrollIntoView()};addEventListener('qt-login',()=>{sb.hidden=$('admBtn').hidden});$('outBtn').addEventListener('click',()=>{sb.hidden=true});addEventListener('qt-login',()=>{pb.hidden=$('admBtn').hidden});$('outBtn').addEventListener('click',()=>{pb.hidden=true})}
 /* new app file on the website: tell everyone, on every screen */
@@ -4031,8 +4031,8 @@ if(/^https?:$/.test(location.protocol)){let shown=false;
   b.onclick=()=>{localStorage.setItem(k,v);const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u)};document.body.append(b)}catch(e){}};
  check();setInterval(check,300000);document.addEventListener('visibilitychange',check)}
 if(ADM){let old=localStorage.getItem('steelCfg');setInterval(async()=>{const v=localStorage.getItem('steelCfg');if(!v||v===old)return;old=v;
- const key=prompt('Admin key to send these prices to all users (Cancel = this device only)');if(!key)return;
- try{await api({a:'cfg',key,cfg:v});alert('Sent to all users')}catch(e){alert(e.message)}},3000)}
+ const key=prompt('Password for admin 1998 to send these prices to all users (Cancel = this device only)');if(!key)return;
+ try{await api({a:'cfg',code:'1998',token:(await api({a:'adLogin',code:'1998',pw:key,pcId:localStorage.getItem('pcId')||''})).token,cfg:v});alert('Sent to all users')}catch(e){alert(e.message)}},3000)}
 })();
 </script><style>
 #wc{right:26px!important;top:10px!important;gap:6px}#wc button{width:38px!important;height:32px!important;border-radius:8px;background:#ffffff1f!important}#wc button:last-child:hover{background:#c42b1c!important}#wc button:active{animation:mwPop .3s}
