@@ -2854,7 +2854,7 @@ function find(row,keep){
   const had=window.SEL;clear();
   if(!r){if(had){$("len").value="";$("a").value="";$("b").value="";$("t").value="";$("q").value="";calc()}if(k)$("stkInfo").textContent="No exact match · لا يوجد تطابق";return}
   let [id,code,name,origin,grade,th,size,kg,uom,rough]=r;kg="";const f=fill(name);
-  if(keep)code=keep;else{fam=famOf(code);og(origin,grade)}
+  if(keep)code=keep;else{fam=famOf(code)}
   if(!f.mapped){$("a").value="";$("b").value="";$("t").value="";$("q").value="";calc()}
   window.SEL={code,name:bare(name),origin,grade,kg:+kg||0,th,sec:!!f.mapped,size:size,mapped:!!f.mapped&&!(kg>0&&/^pcs/i.test(uom)&&!/^(34|22|10|09)-/.test(code)),len:f.len,uom};
   if(f.mapped===undefined){const h=/^([A-Za-z][A-Za-z .\/&()]*?)\s*-\s*\d/.exec(name);window.SEL.head=h?h[1].trim():"Stock item · صنف مخزون"}
