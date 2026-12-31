@@ -2821,6 +2821,7 @@ window.perPc=c=>/^(99-6876[38]|55-LOC|55-INSU|10-FIBE?R)/i.test(c||"");
 rows.forEach(r=>{byNo.set(r[1].toUpperCase(),r);if(r[0])byId.set(r[0],r)});
 const clear=()=>{window.SEL=null;$("stkInfo").textContent="";$("stkKgW").hidden=true;$("stkKg").value="";$("stkNote").textContent=""};
 function fill(name){
+  name=name.replace(/^cust(om)?\s+/i,"");
   name=name.replace(/^(Sheet [A-Z]+) /i,"$1-").replace(/(\d)FS\b/i,"$1");
   const m=/^(.*?)-(\d[\d.]*(?:-\d[\d.]*)*)(?:-[A-Za-z].*)?$/.exec(name.trim());if(!m)return {};
   const p=m[1].toUpperCase().replace(/\s+/g," "),n=m[2].split("-").map(Number),v={};let i=null,len;
@@ -2854,7 +2855,7 @@ function find(row,keep){
   $("stkList").replaceChildren(...(k.length<3||r?[]:rows.filter(x=>x[1].toUpperCase().includes(k)).slice(0,10)).map(x=>{const o=document.createElement("option");o.value=x[1];o.label=x[2];return o}));
   const had=window.SEL;clear();
   if(!r){if(had){$("len").value="";$("a").value="";$("b").value="";$("t").value="";$("q").value="";calc()}if(k)$("stkInfo").textContent="No exact match · لا يوجد تطابق";return}
-  let [id,code,name,origin,grade,th,size,kg,uom,rough]=r;kg="";const f=fill(name);
+  let [id,code,name,origin,grade,th,size,kg,uom,rough]=r;const xk=+kg||0,f=fill(name);if(f.mapped)kg="";
   if(keep)code=keep;else{fam=famOf(code)}
   if(!f.mapped){$("a").value="";$("b").value="";$("t").value="";$("q").value="";calc()}
   window.SEL={code,name:bare(name),origin,grade,kg:+kg||0,th,sec:!!f.mapped,size:size,mapped:!!f.mapped&&!(kg>0&&/^pcs/i.test(uom)&&!/^(34|22|10|09)-/.test(code)),len:f.len,uom};
@@ -2866,7 +2867,16 @@ function find(row,keep){
   $("stkNote").textContent=window.SEL.mapped?"":!kg?"No weight in Excel: contact admin. · لا يوجد وزن، تواصل مع المدير":rough?"Approximate Excel weight: please check. · وزن تقريبي، يرجى التأكد":"Weight from Excel · الوزن من ملف المخزون";
   [["Item No.",code],["Item ID",id],["Description",name],["Origin · المنشأ",origin],["Grade · الدرجة",grade],["Unit",uom],["Thickness",th],["Size",size]].forEach(([a,b])=>{const d=document.createElement("div"),s=document.createElement("b");s.textContent=b||"—";d.append(a+": ",s);$("stkInfo").append(d)});
   if(keep&&!byNo.has(keep.toUpperCase()))$("stkInfo").textContent="";
-  calc();ogList();
+  calc();
+  /* chart has no weight for this size: use the stock Excel weight */
+  if(window.SEL&&window.SEL.mapped&&xk>0&&!(window.LAST&&+LAST.kg>0)){window.SEL.mapped=false;window.SEL.kg=xk;$("stkKg").value=xk;$("stkKgW").hidden=perPc(code);$("stkNote").textContent="Weight from Excel · الوزن من ملف المخزون";calc()}
+  /* two or more chart sizes and no weight: let the user pick */
+  if(window.SEL&&!window.SEL.mapped&&!(+$("stkKg").value>0)){
+    const fm=/\b(UJS|UPN|UPE|IPEAA|IPE|HEA|HEB|HEM|HJS)\b[^-]*-(\d+)(?:\.\d+)?((?:-\d[\d.]*)*)/i.exec(name);
+    if(fm){const L=Number(fm[3].split("-")[1])||12000,re=new RegExp("^"+fm[1].toUpperCase()+" "+fm[2]+"(x|$)"),sel=window.SEL;
+      SEC.filter(x=>re.test(x[1])).forEach(x=>{const w=Math.round(x[2]*L/10)/100,bt=document.createElement("button");bt.type="button";bt.textContent=x[1]+" · "+w.toFixed(2)+" kg";bt.style.cssText="display:block;margin-top:6px;padding:9px 12px;border:1px solid #0064d9;border-radius:8px;background:#fff;color:#0064d9;font-weight:700";
+        bt.onclick=()=>{if(window.SEL!==sel)return;sel.kg=w;$("stkKg").value=w;$("stkNote").textContent="Weight from chart: "+x[1]+" · الوزن من الجدول";calc()};$("stkNote").append(bt)})}}
+  ogList();
 }
 window.stkCalc=function(){
   const s=window.SEL,kg=window.KPC||+$("stkKg").value||0,p=+$("price").value||0,q=+$("qty").value||0;
