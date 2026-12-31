@@ -2828,6 +2828,7 @@ function fill(name){
   const w=/^W BEAM$/.test(p)&&n.length>3,ub=/^U[BC]$/.test(p)&&n.length>3;
   const jis=/^(I BEAM JIS|HJS BEAM)$/.exec(p);
   if(jis){i=0;v.q=(p[0]==="H"?"JIS H ":"JIS I ")+n[0];len=n[1]}
+  if(/^UJS( BEAM)?$/.test(p)){const one={75:"75x40x5x7",100:"100x50x5x7.5",125:"125x65x6x8",150:"150x75x6.5x10",180:"180x75x7x10.5",250:"250x90x9x13"},t=String(n[2]||""),d=n[0]===300?(t==="9"?"300x90x9x13":t==="87"?"300x90 CHN":t?"":"300x90x10x15.5"):n[0]===200?({"7.5":"200x80x7.5x11","8":"200x90x8x13.5"})[t]:one[n[0]];if(d){i=0;v.q="UJS "+d;len=n[1]}}
   else if(w){i=0;v.q="W "+n[0]+"x"+n[2];len=n[3]}
   else if(ub){i=0;v.q=p+" "+n[0]+"x"+n[1]+"x"+n[2];len=n[3]}
   else if(/^PIPE (HR|CR|GI)$/.test(p)&&n.length>2){i=8;v.t=n[0];v.a=n[1];len=n[2]}
